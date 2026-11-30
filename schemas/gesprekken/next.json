@@ -1,0 +1,446 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/VNG-Realisatie/vng-api-lab/main/schemas/gesprekken/next.json",
+  "title": "Gesprekken",
+  "description": "De stand van de resources van MijnGesprekken, los van een API: Gesprek, Gespreksbijdrage, Gespreksdeelname, GelezenGespreksbijdrage en Bijlage. Bron voor de MijnGesprekken API (apis/rest/gesprekken/next.yaml), die met $ref naar deze definities verwijst, en voor eventregisters die gesprekken als resources bijhouden: `schema` in een JSONCommit wijst naar een van deze definities, en de stand na elk event voldoet eraan. Velden met readOnly vult de registratie. Velden en namen volgen het informatiemodel van de werkgroep MijnGesprek.",
+  "$defs": {
+    "Gesprek": {
+      "type": "object",
+      "description": "Een dialoog, met een aanleiding, tussen een klant van een gemeente,\nde gemeente en eventuele andere betrokkenen.",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true,
+          "description": "Unieke systeemidentifier van het gesprek (UUID).",
+          "examples": [
+            "095be615-a8ad-4c33-8e9c-c7612fbf6c9f"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "readOnly": true,
+          "description": "URL van deze resource.",
+          "examples": [
+            "https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f"
+          ]
+        },
+        "referentie": {
+          "type": "string",
+          "readOnly": true,
+          "description": "Unieke identificerende betekenisvolle referentie van het gesprek. Wordt door het systeem gegenereerd bij het aanmaken van het gesprek en kan niet worden opgegeven of gewijzigd.\n",
+          "examples": [
+            "2026-GEM-00123"
+          ]
+        },
+        "aanvangsmomentGesprek": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true,
+          "description": "Het moment dat het gesprek is gestart. Wordt door het systeem vastgesteld bij het aanmaken van het gesprek en kan niet worden opgegeven of gewijzigd.\n",
+          "examples": [
+            "2026-03-11T10:00:00Z"
+          ]
+        },
+        "momentEindeGesprek": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "readOnly": true,
+          "description": "Het moment dat het gesprek is beëindigd. Wordt gezet door `POST /gesprekken/{uuid}/eindigen`; niet rechtstreeks op te geven of te wijzigen.\n",
+          "examples": [
+            "2026-03-11T10:45:00Z"
+          ]
+        },
+        "contactmoment": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "readOnly": true,
+          "description": "URL-referentie naar het klantcontact (Klantinteracties API) waartoe dit gesprek heeft geleid. `null` zolang het gesprek loopt. De registratie maakt het klantcontact aan en vult dit veld wanneer het gesprek wordt afgesloten; zie \"Contactmoment\" in de API-beschrijving. Niet op te geven of te wijzigen.\n",
+          "examples": [
+            "https://klantinteracties.example.com/api/v1/klantcontacten/7c1e2d3f-5b8e-4d21-9a6f-0c1e2d3f4a5b"
+          ]
+        },
+        "gespreksonderwerp": {
+          "type": "string",
+          "description": "Het onderwerp van het gesprek.",
+          "examples": [
+            "Aanvraag bijstandsuitkering"
+          ]
+        },
+        "aanleidingZaak": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL-referentie naar de ZAAK (ZGW Zaken API) die aanleiding is voor dit gesprek. Een zaak kan aanleiding zijn voor meerdere gesprekken. Aanbevolen aanleiding. Optioneel zolang een andere aanleiding is opgegeven; in de MVP wordt in de praktijk de zaak gebruikt (zie \"Aanleidingen\").\n",
+          "examples": [
+            "https://zaken.example.com/api/v1/zaken/def456"
+          ]
+        },
+        "aanleidingThema": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "URL-referentie naar het THEMA dat aanleiding is voor dit gesprek. Welke registratie thema's levert, is nog niet vastgesteld.\n",
+          "examples": [
+            null
+          ]
+        },
+        "aanleidingProductDienst": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "URL-referentie naar het PRODUCT of de DIENST die aanleiding is voor dit gesprek, bijvoorbeeld een product in de Producten API.\n",
+          "examples": [
+            null
+          ]
+        },
+        "aanleidingAgendaAfspraak": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "URL-referentie naar de AGENDA-AFSPRAAK (Agenda API) die aanleiding is voor dit gesprek.\n",
+          "examples": [
+            null
+          ]
+        },
+        "aanleidingPlan": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "URL-referentie naar het PLAN (Plannen API) dat aanleiding is voor dit gesprek.\n",
+          "examples": [
+            null
+          ]
+        }
+      },
+      "required": [
+        "uuid",
+        "url",
+        "referentie",
+        "aanvangsmomentGesprek",
+        "gespreksonderwerp"
+      ]
+    },
+    "Gespreksbijdrage": {
+      "type": "object",
+      "description": "Wat een deelnemer toevoegt aan het gesprek.",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true,
+          "description": "Unieke systeemidentifier van de gespreksbijdrage.",
+          "examples": [
+            "550e8400-e29b-41d4-a716-446655440001"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "readOnly": true,
+          "description": "URL van deze resource."
+        },
+        "automatisch": {
+          "type": "boolean",
+          "readOnly": true,
+          "default": false,
+          "description": "`true` als dit een automatisch antwoord van een systeem-Actor is (zie \"Automatisch antwoord\" in de API-beschrijving).\n"
+        },
+        "leveringsmoment": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true,
+          "description": "Het moment dat de gespreksbijdrage is geleverd. Wordt door het systeem vastgesteld bij het aanmaken van de gespreksbijdrage en kan niet worden opgegeven of gewijzigd.\n",
+          "examples": [
+            "2026-03-11T10:05:00Z"
+          ]
+        },
+        "verzender": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL van de gespreksdeelname die deze bijdrage heeft geleverd. Een gespreksbijdrage is geleverd door exact één gespreksdeelname. Ongeacht of bij het aanmaken naar een bestaande gespreksdeelname is verwezen of een nieuwe is aangemaakt op basis van een partij of actor, wordt hier steeds de URL van de resulterende gespreksdeelname getoond.\n",
+          "examples": [
+            "https://gesprekken.example.com/api/v1/gespreksdeelnames/550e8400-e29b-41d4-a716-446655440000"
+          ]
+        },
+        "tekstGespreksBijdrage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000,
+          "description": "De tekst van de gespreksbijdrage, ten hoogste 5000 tekens. Een MijnOmgeving mag in de interface een kortere grens hanteren.\n",
+          "examples": [
+            "Goedemorgen, ik wil graag informatie over de aanvraagprocedure."
+          ]
+        },
+        "gesprek": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL van het gesprek waartoe deze bijdrage behoort.",
+          "examples": [
+            "https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f"
+          ]
+        },
+        "isReactieOp": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "URL van de gespreksbijdrage waarop dit een reactie is. Een gespreksbijdrage kan een reactie zijn op een andere gespreksbijdrage.\n",
+          "examples": [
+            null
+          ]
+        },
+        "bijlagen": {
+          "type": "array",
+          "description": "Bijlagen bij deze gespreksbijdrage, elk met een verwijzing naar een document in de Documenten API (zie \"Bijlagen\" in de API-beschrijving).\n",
+          "items": {
+            "$ref": "#/$defs/Bijlage"
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "uuid",
+        "url",
+        "leveringsmoment",
+        "tekstGespreksBijdrage",
+        "gesprek",
+        "verzender"
+      ]
+    },
+    "Gespreksdeelname": {
+      "type": "object",
+      "description": "Een deelname van een Partij of Actor aan een specifiek gesprek. Een gespreksdeelname bestaat alleen binnen dit ene gesprek; dezelfde Partij/Actor heeft in een ander gesprek een andere, eigen gespreksdeelname.",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true,
+          "description": "Unieke systeemidentifier van de gespreksdeelname.",
+          "examples": [
+            "550e8400-e29b-41d4-a716-446655440002"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "readOnly": true,
+          "description": "URL van deze resource."
+        },
+        "gesprek": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL van het gesprek waaraan wordt deelgenomen.",
+          "examples": [
+            "https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f"
+          ]
+        },
+        "aanvangsmomentDeelname": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true,
+          "description": "Het moment dat deze deelname is gestart. Wordt door het systeem vastgesteld bij het aanmaken van de gespreksdeelname en kan niet worden opgegeven of gewijzigd.\n",
+          "examples": [
+            "2026-03-11T10:15:00Z"
+          ]
+        },
+        "momentEindeDeelname": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "readOnly": true,
+          "description": "Het moment dat de deelname is beëindigd. Wordt gezet door `POST /gespreksdeelnames/{uuid}/eindigen`; niet rechtstreeks op te geven of te wijzigen.\n",
+          "examples": [
+            "2026-03-11T11:00:00Z"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "actor",
+            "partij"
+          ],
+          "description": "Geeft aan of `partij` of `actor` moet worden ingevuld.",
+          "examples": [
+            "partij"
+          ]
+        },
+        "partij": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "URL-referentie naar de Partij (Klantinteracties API) waarvoor een nieuwe Gespreksdeelname wordt aangemaakt. Verplicht wanneer `type` gelijk is aan `partij`.\n",
+          "examples": [
+            "https://klantinteracties.example.com/api/v1/partijen/550e8400-e29b-41d4-a716-446655440000"
+          ]
+        },
+        "actor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "URL-referentie naar een Actor (Klantinteracties API) waarvoor een nieuwe Gespreksdeelname wordt aangemaakt. Verplicht wanneer `type` gelijk is aan `actor`.\n",
+          "examples": [
+            "https://klantinteracties.example.com/api/v1/actoren/pqr678"
+          ]
+        },
+        "naam": {
+          "type": "string",
+          "description": "Weergavenaam van de deelnemer in het gesprek.",
+          "examples": [
+            "Jan Jansen"
+          ]
+        },
+        "namens": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "URL-referentie naar de Partij (Klantinteracties API) namens wie deze deelnemer optreedt, bijvoorbeeld als curator of bewindvoerder. Alleen voor weergave: wie mag lezen en schrijven is een autorisatieregel.\n",
+          "examples": [
+            null
+          ]
+        }
+      },
+      "required": [
+        "uuid",
+        "url",
+        "gesprek",
+        "type",
+        "naam",
+        "aanvangsmomentDeelname"
+      ]
+    },
+    "GelezenGespreksbijdrage": {
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true,
+          "description": "Unieke systeemidentifier van de leesregistratie.",
+          "examples": [
+            "550e8400-e29b-41d4-a716-446655440003"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "readOnly": true,
+          "description": "URL van deze resource."
+        },
+        "gespreksdeelname": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL van de gespreksdeelname die de bijdrage heeft gelezen.",
+          "examples": [
+            "https://gesprekken.example.com/api/v1/gespreksdeelnames/550e8400-e29b-41d4-a716-446655440000"
+          ]
+        },
+        "gespreksbijdrage": {
+          "type": "string",
+          "format": "uri",
+          "readOnly": true,
+          "description": "URL van de gespreksbijdrage die is gelezen.",
+          "examples": [
+            "https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001"
+          ]
+        },
+        "momentGelezen": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true,
+          "description": "Het moment dat de gespreksbijdrage door deze gespreksdeelname is gelezen. Wordt door het systeem vastgesteld bij het aanmaken van de leesregistratie en kan niet worden opgegeven of gewijzigd.\n",
+          "examples": [
+            "2026-03-11T10:20:00Z"
+          ]
+        }
+      },
+      "required": [
+        "uuid",
+        "url",
+        "gespreksdeelname",
+        "gespreksbijdrage",
+        "momentGelezen"
+      ],
+      "description": "Registratie dat een gespreksdeelname een gespreksbijdrage heeft gelezen (GELEZEN GESPREKSBIJDRAGE in het informatiemodel)."
+    },
+    "Bijlage": {
+      "type": "object",
+      "description": "Een bijlage bij een gespreksbijdrage: een verwijzing naar een\nEnkelvoudig Informatieobject in de Documenten API (zie \"Bijlagen\" in de\nAPI-beschrijving). Een document dat de registratie niet kan ophalen,\ngeeft `400`.\n\nDe registratie vult `titel`, `bestandsnaam`, `contentType` en\n`bestandsomvang` uit het document (zie `patterns/weergavegegevens`),\nzodat een client een bijlage kan tonen zonder het document op te halen.",
+      "properties": {
+        "titel": {
+          "type": "string",
+          "readOnly": true,
+          "description": "Titel van het document.",
+          "examples": [
+            "Loonstrook oktober"
+          ]
+        },
+        "bestandsnaam": {
+          "type": "string",
+          "readOnly": true,
+          "description": "Naam van het bestand inclusief extensie.",
+          "examples": [
+            "loonstrook-oktober.pdf"
+          ]
+        },
+        "contentType": {
+          "type": "string",
+          "readOnly": true,
+          "description": "MIME-type, bijvoorbeeld voor een icoontje.",
+          "examples": [
+            "application/pdf"
+          ]
+        },
+        "bestandsomvang": {
+          "type": "integer",
+          "minimum": 0,
+          "readOnly": true,
+          "description": "Grootte in bytes.",
+          "examples": [
+            184320
+          ]
+        },
+        "enkelvoudigInformatieobject": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL van het Enkelvoudig Informatieobject (Documenten API).",
+          "examples": [
+            "https://documenten.example.com/api/v1/enkelvoudiginformatieobjecten/717815f6-1939-4fd2-93f0-83d25bad154e"
+          ]
+        },
+        "versie": {
+          "type": "integer",
+          "minimum": 1,
+          "readOnly": true,
+          "description": "De versie van het document op het moment van toevoegen. De registratie vult dit; latere versies van het document veranderen de bijlage niet.\n"
+        }
+      },
+      "required": [
+        "enkelvoudigInformatieobject"
+      ]
+    }
+  }
+}
