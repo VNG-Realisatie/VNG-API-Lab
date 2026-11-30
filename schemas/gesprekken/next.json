@@ -288,7 +288,7 @@
             "null"
           ],
           "format": "uri",
-          "description": "URL-referentie naar de Partij (Klantinteracties API) waarvoor een nieuwe Gespreksdeelname wordt aangemaakt. Verplicht wanneer `type` gelijk is aan `partij`.\n",
+          "description": "URL-referentie naar de Partij (Klantinteracties API) waarvoor een nieuwe Gespreksdeelname wordt aangemaakt. Bij `type` `partij` is `partij` of een identificatie (`bsn`, `rsin`, `kvkNummer` of `vestigingsnummer`) verplicht.\n",
           "examples": [
             "https://klantinteracties.example.com/api/v1/partijen/550e8400-e29b-41d4-a716-446655440000"
           ]
@@ -321,6 +321,49 @@
           "examples": [
             null
           ]
+        },
+        "bsn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Burgerservicenummer van de deelnemer, als het een natuurlijk persoon is. Voor registraties zonder Klantinteracties. Alleen zichtbaar met scope `gesprekken.persoonsgegevens`; nooit in events of webhooks.",
+          "pattern": "^\\d{9}$",
+          "examples": [
+            "999993653"
+          ]
+        },
+        "rsin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "RSIN van de deelnemer, als het een rechtspersoon of samenwerkingsverband is. Voor registraties zonder Klantinteracties. Alleen zichtbaar met scope `gesprekken.persoonsgegevens`; nooit in events of webhooks.",
+          "pattern": "^\\d{9}$"
+        },
+        "kvkNummer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "KVK-nummer van de deelnemer. Voor registraties zonder Klantinteracties. Alleen zichtbaar met scope `gesprekken.persoonsgegevens`; nooit in events of webhooks.",
+          "pattern": "^\\d{8}$"
+        },
+        "vestigingsnummer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Vestigingsnummer van de deelnemer, als het om een specifieke vestiging gaat. Voor registraties zonder Klantinteracties. Alleen zichtbaar met scope `gesprekken.persoonsgegevens`; nooit in events of webhooks.",
+          "pattern": "^\\d{12}$"
+        },
+        "emailadres": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "E-mailadres van de deelnemer, bijvoorbeeld voor een melding van een nieuwe bijdrage. Voor registraties zonder Klantinteracties. Alleen zichtbaar met scope `gesprekken.persoonsgegevens`; nooit in events of webhooks.",
+          "format": "email"
         }
       },
       "required": [

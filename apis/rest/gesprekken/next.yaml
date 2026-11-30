@@ -11,6 +11,7 @@ info:
 
     Dit gepruned document omvat alleen:
     - `GET /gesprekken`: lijst van gesprekken ophalen
+    - `POST /gesprekken/zoek`: gesprekken zoeken op BSN, RSIN of KVK-nummer van een deelnemer
     - `GET /gesprekken/{uuid}`: één gesprek ophalen, met gespreksbijdragen
     - `POST /gesprekken`: gesprek (+ ontvanger(s) + eerste bijdrage) aanmaken
     - `POST /gesprekken/{uuid}/eindigen`: gesprek beëindigen
@@ -132,6 +133,7 @@ info:
     | `gesprekken.aanmaken` | `POST /gesprekken`, `POST /gespreksbijdragen` |
     | `gesprekken.bijwerken` | `POST /gespreksdeelnames`, `POST /gesprekken/{uuid}/eindigen`, `POST /gespreksdeelnames/{uuid}/eindigen`, `POST /gespreksbijdragen/{uuid}/gelezen` |
     | `gesprekken.redigeren` | `POST /gespreksbijdragen/{uuid}/redigeren` |
+    | `gesprekken.persoonsgegevens` | `POST /gesprekken/zoek`, en het lezen van `bsn`, `rsin`, `kvkNummer`, `vestigingsnummer` en `emailadres` van deelnames |
 
     `gesprekken.redigeren` is voor beheer, niet voor deelnemers. Een scope
     geeft geen toegang tot gesprekken waaraan de aanroeper niet mag
@@ -178,7 +180,8 @@ info:
     **Overgang: vertrouwde backend.** Een MijnOmgeving die nu met één
     applicatietoken werkt (ZGW-JWT of `clientCredentials`), mag dat tijdelijk
     blijven doen. Zij filtert dan zelf met `gespreksdeelname__partij` of
-    `gespreksdeelname__actor` (URL's, nooit een BSN) en is zelf
+    `gespreksdeelname__actor` (URL's), of met een BSN, RSIN of KVK-nummer
+    via `POST /gesprekken/zoek` (in de body, nooit in de URL), en is zelf
     verantwoordelijk voor de afscherming. De registratie logt elke opvraag
     met het client-id. Dit is bedoeld voor de pilot; het doel is token
     exchange.
@@ -252,6 +255,7 @@ paths:
 
         Filters op persoonsgegevens zijn hier bewust niet beschikbaar:
         queryparameters belanden in logs, caches en browsergeschiedenis.
+        Zoeken op BSN, RSIN of KVK-nummer gaat via `POST /gesprekken/zoek`.
       tags:
         - Gesprekken
       parameters:
@@ -439,6 +443,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Gesprek'
+        "400":
+          $ref: '#/components/responses/400'
+        "401":
+          $ref: '#/components/responses/401'
+        "403":
+          $ref: '#/components/responses/403'
+        "500":
+          $ref: '#/components/responses/500'
+      security:
+        - bearerAuth: []
+
+  /gesprekken/zoek:
+    post:
+      operationId: gesprekken_zoeken
+      summary: Gesprekken zoeken op identificatie van een deelnemer
+      description: |
+        Zoekt gesprekken op een BSN, RSIN, KVK-nummer of vestigingsnummer van
+        een deelnemer. Bedoeld voor registraties en MijnOmgevingen die
+        (nog) zonder Klantinteracties werken. Het zoekgegeven staat in de
+        body, zodat het niet in logs, caches of browsergeschiedenis belandt.
+        Vereist scope `gesprekken.persoonsgegevens`.
+
+        Antwoordt zoals `GET /gesprekken`, met dezelfde paginering; de
+        `next`-link is een `POST` met dezelfde body en de cursor als
+        parameter. Met token exchange is dit niet nodig: dan volgt de
+        deelnemer uit het token.
+      tags:
+        - Gesprekken
+      parameters:
+        - $ref: '../../../patterns/pagination/next.yaml#/parameters/cursor'
+        - $ref: '../../../patterns/pagination/next.yaml#/parameters/pageSize'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GesprekkenZoekopdracht'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GesprekList'
         "400":
           $ref: '#/components/responses/400'
         "401":
@@ -880,9 +928,11 @@ paths:
         ziet. De stroom filtert niet per rol: het event bevat geen gevoelige
         gegevens, en wat getoond wordt, kiest de interface.
 
-        **Privacy.** Een deelname bevat alleen `naam` en een verwijzing naar de
-        Partij of Actor. Andere gegevens over de persoon staan in
-        Klantinteracties.
+        **Privacy.** Een deelname in een event bevat alleen `naam` en een
+        verwijzing naar de Partij of Actor. `bsn`, `rsin`, `kvkNummer`,
+        `vestigingsnummer` en `emailadres` staan nooit in een event, ook niet
+        als de registratie ze kent: de stroom gaat naar iedereen die het
+        gesprek mag zien.
       tags:
         - Events
       parameters:
@@ -1269,14 +1319,19 @@ components:
         deelname bestaat alleen binnen dit ene gesprek; de Partij/Actor zelf
         kan aan meerdere gesprekken deelnemen.
 
-        **Verwijzen is de regel.** Gegevens over de persoon of organisatie
-        staan bij de Partij of Actor in Klantinteracties, niet in de
-        deelname. Een MijnOmgeving of zaaksysteem dat een e-mailadres nodig
-        heeft (bijvoorbeeld voor een melding van een nieuwe bijdrage), haalt
-        dat uit de digitale adressen van de Partij (`/digitaleadressen` in de
-        Klantinteracties API).
+        **Verwijzen heeft de voorkeur.** Gegevens over de persoon of
+        organisatie staan bij voorkeur bij de Partij of Actor in
+        Klantinteracties. Een MijnOmgeving of zaaksysteem dat een e-mailadres
+        nodig heeft, haalt dat dan uit de digitale adressen van de Partij
+        (`/digitaleadressen` in de Klantinteracties API).
 
-        Dit veronderstelt dat Klantinteracties beschikbaar is.
+        **Zonder Klantinteracties.** Een registratie die (nog) geen
+        Klantinteracties gebruikt, legt de deelnemer vast met een
+        identificatie (`bsn`, `rsin`, `kvkNummer` of `vestigingsnummer`) en
+        eventueel een `emailadres`. Bij `type` `partij` is daarom `partij` of
+        een identificatie verplicht. Deze velden zijn alleen zichtbaar met
+        scope `gesprekken.persoonsgegevens`, staan nooit in events of
+        webhooks, en zijn alleen te doorzoeken via `POST /gesprekken/zoek`.
       required:
         - type
         - naam
@@ -1291,6 +1346,16 @@ components:
           $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/naam'
         namens:
           $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/namens'
+        bsn:
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/bsn'
+        rsin:
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/rsin'
+        kvkNummer:
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/kvkNummer'
+        vestigingsnummer:
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/vestigingsnummer'
+        emailadres:
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/emailadres'
     GespreksdeelnameCreate:
       description: >
         Registreert een deelname aan een reeds bestaand gesprek (zie
@@ -1331,6 +1396,47 @@ components:
 
     GelezenGespreksbijdrage:
       $ref: '../../../schemas/gesprekken/next.json#/$defs/GelezenGespreksbijdrage'
+
+    ZonderPersoonsgegevens:
+      description: >
+        Een deelname zoals die in een event staat: zonder `bsn`, `rsin`,
+        `kvkNummer`, `vestigingsnummer` en `emailadres`.
+      not:
+        anyOf:
+          - required: [bsn]
+          - required: [rsin]
+          - required: [kvkNummer]
+          - required: [vestigingsnummer]
+          - required: [emailadres]
+
+    GesprekkenZoekopdracht:
+      type: object
+      description: >
+        Zoekopdracht voor `POST /gesprekken/zoek`. Alle opgegeven velden
+        moeten kloppen (EN). Minstens één veld is verplicht.
+      minProperties: 1
+      properties:
+        gespreksdeelname__bsn:
+          type: string
+          pattern: '^\d{9}$'
+          description: Gesprekken met een deelname met dit burgerservicenummer.
+          example: "999993653"
+        gespreksdeelname__rsin:
+          type: string
+          pattern: '^\d{9}$'
+          description: Gesprekken met een deelname met dit RSIN.
+        gespreksdeelname__kvkNummer:
+          type: string
+          pattern: '^\d{8}$'
+          description: Gesprekken met een deelname met dit KVK-nummer.
+        gespreksdeelname__vestigingsnummer:
+          type: string
+          pattern: '^\d{12}$'
+          description: Gesprekken met een deelname met dit vestigingsnummer.
+        aanleidingZaak:
+          type: string
+          format: uri
+          description: Gesprekken met deze ZAAK als aanleiding.
 
     # ───── EVENTS ──────────────────────────────────────────────────────────
 
@@ -1546,7 +1652,9 @@ components:
                     - resourceData
                   properties:
                     resourceData:
-                      $ref: '#/components/schemas/Gespreksdeelname'
+                      allOf:
+                        - $ref: '#/components/schemas/Gespreksdeelname'
+                        - $ref: '#/components/schemas/ZonderPersoonsgegevens'
 
     GespreksdeelnameBeeindigdEvent:
       description: >
