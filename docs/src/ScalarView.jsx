@@ -1,6 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import yaml from "js-yaml";
 import ResourceTopBar from "./ResourceTopBar";
+import EventsView, { countEvents } from "./EventsView";
+import { findEventInfo } from "./schemaUtils";
+
+function getInitialTab() {
+  return new URLSearchParams(window.location.search).get("weergave") === "events" ? "events" : "referentie";
+}
 
 function getSchemaUrl(url) {
   if (/^https?:\/\//.test(url)) return url;
@@ -122,6 +128,7 @@ export default function ScalarView({ url, portalData, navigate }) {
   const [scalarContent, setScalarContent] = useState(null);
   const [isTestDialogOpen, setIsTestDialogOpen] = useState(false);
   const [copyLabel, setCopyLabel] = useState("Kopieren");
+  const [tab, setTab] = useState(getInitialTab);
 
   const schemaUrl = getSchemaUrl(url);
   const apiEntry = useMemo(
@@ -139,6 +146,18 @@ export default function ScalarView({ url, portalData, navigate }) {
     label: version.version,
     value: version.url,
   }));
+  const eventInfo = useMemo(() => (spec ? findEventInfo(spec) : null), [spec]);
+  const showEventsTab = Boolean(eventInfo?.hasEvents);
+  const activeTab = showEventsTab ? tab : "referentie";
+
+  const switchTab = (next) => {
+    setTab(next);
+    const params = new URLSearchParams(window.location.search);
+    if (next === "events") params.set("weergave", "events");
+    else params.delete("weergave");
+    window.history.replaceState(null, "", "/?" + params.toString());
+  };
+
   const pathExample = useMemo(() => getFirstPathExample(spec), [spec]);
   const includeAuthHeader = useMemo(() => needsAuthorizationHeader(spec), [spec]);
   const dockerCommand = useMemo(
@@ -360,7 +379,38 @@ export default function ScalarView({ url, portalData, navigate }) {
           </section>
         </div>
       )}
-      <div ref={containerRef} className="scalar-container">
+      {showEventsTab && (
+        <div className="api-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "referentie"}
+            className={activeTab === "referentie" ? "api-tab api-tab-active" : "api-tab"}
+            onClick={() => switchTab("referentie")}
+          >
+            Referentie
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "events"}
+            className={activeTab === "events" ? "api-tab api-tab-active" : "api-tab"}
+            onClick={() => switchTab("events")}
+          >
+            Events <span className="api-tab-count">{countEvents(eventInfo)}</span>
+          </button>
+        </div>
+      )}
+      {activeTab === "events" && (
+        <div className="view-container">
+          <EventsView spec={spec} info={eventInfo} />
+        </div>
+      )}
+      <div
+        ref={containerRef}
+        className="scalar-container"
+        style={activeTab === "events" ? { display: "none" } : undefined}
+      >
         Laden...
       </div>
     </div>
