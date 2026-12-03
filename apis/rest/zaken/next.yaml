@@ -17,6 +17,13 @@ info:
     `GET /taken?context={urn}`, waarbij `urn` de URN van de zaak is. Zo is er één bron voor
     een taak, en hoeft MijnZaken niets van taken te weten.
 
+    ## Verwijzen naar de zaak in het bronregister
+
+    `bronUrl` is de URL van de zaak in het zaakregister (de Zaken API van ZGW). Andere API's
+    die een zaak als ZGW-URL verwachten, gebruiken die waarde, bijvoorbeeld `aanleidingZaak`
+    in de Gesprekken API (`GET /gesprekken?aanleidingZaak={bronUrl}`). Het portaal haalt de
+    zaak daar niet zelf op: dat loopt via deze API.
+
     ## Data, geen presentatie
 
     De API levert data; het portaal formatteert. Datums zijn ISO 8601, bestandsgroottes zijn
@@ -86,6 +93,8 @@ paths:
                     status: "open"
                     huidigeStatus: "Onderzoek naar geluidsoverlast"
                     datumAanvraag: "2022-10-17"
+                    verwachteEinddatum: "2023-08-31"
+                    bronUrl: "https://zaken.example.com/api/v1/zaken/550e8400-e29b-41d4-a716-446655440000"
                   - uuid: "9a2b3c4d-5e6f-4a8b-9c0d-1e2f3a4b5c6d"
                     zaaknummer: "22019283841"
                     urn: "urn:nl:gemeenten:zaak:22019283841"
@@ -93,6 +102,8 @@ paths:
                     status: "open"
                     huidigeStatus: "In behandeling"
                     datumAanvraag: "2024-09-29"
+                    verwachteEinddatum: "2025-09-29"
+                    bronUrl: "https://zaken.example.com/api/v1/zaken/9a2b3c4d-5e6f-4a8b-9c0d-1e2f3a4b5c6d"
                   - uuid: "3b9542a1-a212-4f18-912c-6fa870d42999"
                     zaaknummer: "33019283842"
                     urn: "urn:nl:gemeenten:zaak:33019283842"
@@ -100,6 +111,8 @@ paths:
                     status: "open"
                     huidigeStatus: "Ontvangen"
                     datumAanvraag: "2023-12-05"
+                    verwachteEinddatum: "2024-12-05"
+                    bronUrl: "https://zaken.example.com/api/v1/zaken/3b9542a1-a212-4f18-912c-6fa870d42999"
                   - uuid: "7c12fbf6-e8ad-4c33-8e9c-095be615a8ad"
                     zaaknummer: "44019283843"
                     urn: "urn:nl:gemeenten:zaak:44019283843"
@@ -107,6 +120,8 @@ paths:
                     status: "open"
                     huidigeStatus: "In behandeling"
                     datumAanvraag: "2023-12-05"
+                    verwachteEinddatum: "2024-12-05"
+                    bronUrl: "https://zaken.example.com/api/v1/zaken/7c12fbf6-e8ad-4c33-8e9c-095be615a8ad"
                   - uuid: "1a2b3c4d-5e6f-4a8b-9c0d-1e2f3a4b5c6d"
                     zaaknummer: "55019283844"
                     urn: "urn:nl:gemeenten:zaak:55019283844"
@@ -114,6 +129,8 @@ paths:
                     status: "open"
                     huidigeStatus: "Onderzoek gestart"
                     datumAanvraag: "2023-12-05"
+                    verwachteEinddatum: "2024-12-05"
+                    bronUrl: "https://zaken.example.com/api/v1/zaken/1a2b3c4d-5e6f-4a8b-9c0d-1e2f3a4b5c6d"
                   - uuid: "2f3e4d5c-6b7a-4d9e-8f1a-2b3c4d5e6f7a"
                     zaaknummer: "66019283845"
                     urn: "urn:nl:gemeenten:zaak:66019283845"
@@ -121,6 +138,8 @@ paths:
                     status: "open"
                     huidigeStatus: "Bezwaar ontvangen"
                     datumAanvraag: "2023-12-05"
+                    verwachteEinddatum: "2024-12-05"
+                    bronUrl: "https://zaken.example.com/api/v1/zaken/2f3e4d5c-6b7a-4d9e-8f1a-2b3c4d5e6f7a"
                   - uuid: "8d9e0f1a-2b3c-4d5e-8f7a-8b9c0d1e2f3a"
                     zaaknummer: "77019283846"
                     urn: "urn:nl:gemeenten:zaak:77019283846"
@@ -128,6 +147,8 @@ paths:
                     status: "gesloten"
                     huidigeStatus: "Afgerond"
                     datumAanvraag: "2023-12-05"
+                    verwachteEinddatum: null
+                    bronUrl: "https://zaken.example.com/api/v1/zaken/8d9e0f1a-2b3c-4d5e-8f7a-8b9c0d1e2f3a"
                   - uuid: "9b0c1d2e-3f4a-4b6c-8d8e-9f0a1b2c3d4e"
                     zaaknummer: "88019283847"
                     urn: "urn:nl:gemeenten:zaak:88019283847"
@@ -135,6 +156,8 @@ paths:
                     status: "gesloten"
                     huidigeStatus: "Afgerond"
                     datumAanvraag: "2023-12-05"
+                    verwachteEinddatum: null
+                    bronUrl: "https://zaken.example.com/api/v1/zaken/9b0c1d2e-3f4a-4b6c-8d8e-9f0a1b2c3d4e"
                   - uuid: "0a1b2c3d-4e5f-4a7b-8c9d-0e1f2a3b4c5d"
                     zaaknummer: "99019283848"
                     urn: "urn:nl:gemeenten:zaak:99019283848"
@@ -142,6 +165,8 @@ paths:
                     status: "gesloten"
                     huidigeStatus: "Afgerond"
                     datumAanvraag: "2023-12-05"
+                    verwachteEinddatum: null
+                    bronUrl: "https://zaken.example.com/api/v1/zaken/0a1b2c3d-4e5f-4a7b-8c9d-0e1f2a3b4c5d"
                   - uuid: "1b2c3d4e-5f6a-4b8c-9d0e-1f2a3b4c5d6e"
                     zaaknummer: "10019283849"
                     urn: "urn:nl:gemeenten:zaak:10019283849"
@@ -149,6 +174,8 @@ paths:
                     status: "gesloten"
                     huidigeStatus: "Afgerond"
                     datumAanvraag: "2023-11-03"
+                    verwachteEinddatum: null
+                    bronUrl: "https://zaken.example.com/api/v1/zaken/1b2c3d4e-5f6a-4b8c-9d0e-1f2a3b4c5d6e"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -189,22 +216,28 @@ paths:
                 status: "open"
                 huidigeStatus: "Onderzoek naar geluidsoverlast"
                 datumAanvraag: "2022-10-17"
+                verwachteEinddatum: "2023-08-31"
+                bronUrl: "https://zaken.example.com/api/v1/zaken/550e8400-e29b-41d4-a716-446655440000"
                 statushistorie:
                   - nummer: 1
                     titel: "Deelname aan geluidsonderzoek"
                     status: "voltooid"
+                    datum: "2022-10-17T14:12:00+02:00"
                   - nummer: 2
                     titel: "Onderzoek naar geluidsoverlast"
                     status: "lopend"
+                    datum: "2022-12-01T10:05:00+01:00"
                     toelichting:
                       - "Afspraak gemaakt voor het kijken welke verbeteringen nodig zijn aan de woning. De afspraak is op woensdag 5 januari 2023"
                       - "Adviseur is bij de woning geweest"
                   - nummer: 3
                     titel: "Uitvoeren van woningverbetering"
                     status: "gepland"
+                    datum: null
                   - nummer: 4
                     titel: "Woning verbeteringen uitgevoerd"
                     status: "gepland"
+                    datum: null
                 documenten:
                   - uuid: "c1a0e2b4-1111-4a1a-8a1a-000000000001"
                     naam: "example3"
@@ -213,6 +246,7 @@ paths:
                     datum: "2024-08-31"
                     bron: "burger"
                     downloadUrl: "https://api.example.nl/v1/documenten/c1a0e2b4-1111-4a1a-8a1a-000000000001/download"
+                    geopendOp: "2024-08-31T16:40:00+02:00"
                   - uuid: "c1a0e2b4-1111-4a1a-8a1a-000000000002"
                     naam: "Ontvangstbevestiging"
                     formaat: "application/pdf"
@@ -220,6 +254,7 @@ paths:
                     datum: "2022-10-17"
                     bron: "organisatie"
                     downloadUrl: "https://api.example.nl/v1/documenten/c1a0e2b4-1111-4a1a-8a1a-000000000002/download"
+                    geopendOp: "2022-10-18T08:15:00+02:00"
                   - uuid: "c1a0e2b4-1111-4a1a-8a1a-000000000003"
                     naam: "Rapport geluidsonderzoek"
                     formaat: "application/pdf"
@@ -227,6 +262,7 @@ paths:
                     datum: "2023-01-05"
                     bron: "organisatie"
                     downloadUrl: "https://api.example.nl/v1/documenten/c1a0e2b4-1111-4a1a-8a1a-000000000003/download"
+                    geopendOp: "2023-01-06T19:02:00+01:00"
                   - uuid: "c1a0e2b4-1111-4a1a-8a1a-000000000004"
                     naam: "Offerte woningverbetering"
                     formaat: "application/pdf"
@@ -234,6 +270,7 @@ paths:
                     datum: "2023-01-12"
                     bron: "burger"
                     downloadUrl: "https://api.example.nl/v1/documenten/c1a0e2b4-1111-4a1a-8a1a-000000000004/download"
+                    geopendOp: "2023-01-12T11:20:00+01:00"
                   - uuid: "c1a0e2b4-1111-4a1a-8a1a-000000000005"
                     naam: "Besluit subsidie"
                     formaat: "application/pdf"
@@ -241,6 +278,7 @@ paths:
                     datum: "2023-09-29"
                     bron: "organisatie"
                     downloadUrl: "https://api.example.nl/v1/documenten/c1a0e2b4-1111-4a1a-8a1a-000000000005/download"
+                    geopendOp: null
                 contactmomenten:
                   - datum: "2022-12-01"
                     kanaal: "mail"
@@ -333,6 +371,7 @@ components:
         - naam
         - status
         - datumAanvraag
+        - bronUrl
       properties:
         uuid:
           type: string
@@ -361,6 +400,22 @@ components:
           type: string
           format: date
           example: "2022-10-17"
+        verwachteEinddatum:
+          type: [string, "null"]
+          format: date
+          description: |
+            Datum waarop de gemeente verwacht de zaak af te ronden (ZGW `einddatumGepland`).
+            `null` als die niet bekend is. Een gesloten zaak heeft hier de laatst verwachte
+            datum of `null`.
+          example: "2023-08-31"
+        bronUrl:
+          type: string
+          format: uri
+          description: |
+            URL van de zaak in het zaakregister (Zaken API van ZGW). Voor verwijzingen vanuit
+            andere API's, zoals `aanleidingZaak` in de Gesprekken API. Zie "Verwijzen naar de
+            zaak in het bronregister".
+          example: "https://zaken.example.com/api/v1/zaken/550e8400-e29b-41d4-a716-446655440000"
 
     ZaakDetail:
       allOf:
@@ -398,6 +453,13 @@ components:
         status:
           type: string
           enum: [voltooid, lopend, gepland]
+        datum:
+          type: [string, "null"]
+          format: date-time
+          description: |
+            Moment waarop de zaak deze stap bereikte (ZGW `datumStatusGezet`). `null` bij een
+            geplande stap.
+          example: "2023-01-05T09:30:00+01:00"
         toelichting:
           type: array
           items:
@@ -438,6 +500,14 @@ components:
           type: string
           format: uri
           description: Downloadlink. Vereist hetzelfde toegangstoken als deze API.
+        geopendOp:
+          type: [string, "null"]
+          format: date-time
+          description: |
+            Moment waarop de burger uit het token dit document voor het eerst downloadde via
+            `downloadUrl`. `null` als dat nog niet is gebeurd: het portaal kan het document dan
+            als nieuw markeren. Een document dat de burger zelf aanleverde (`bron: burger`)
+            heeft het moment van aanleveren.
 
     Contactmoment:
       type: object

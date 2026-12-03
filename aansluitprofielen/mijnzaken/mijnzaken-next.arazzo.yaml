@@ -48,6 +48,7 @@ workflows:
           naam: $response.body#/results/0/naam
           status: $response.body#/results/0/status
           datumAanvraag: $response.body#/results/0/datumAanvraag
+          bronUrl: $response.body#/results/0/bronUrl
 
       - stepId: haal-detail
         operationId: $sourceDescriptions.mijnzaken.retrieveZaak
@@ -66,6 +67,7 @@ workflows:
           - condition: $response.body#/naam == $steps.zoek-zaken.outputs.naam
           - condition: $response.body#/status == $steps.zoek-zaken.outputs.status
           - condition: $response.body#/datumAanvraag == $steps.zoek-zaken.outputs.datumAanvraag
+          - condition: $response.body#/bronUrl == $steps.zoek-zaken.outputs.bronUrl
 
   - workflowId: zonder-token
     summary: Zonder token geeft de API niets prijs
