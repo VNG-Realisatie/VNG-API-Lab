@@ -6,6 +6,7 @@ import { Chat, ChatThread, ChatComposer, SpeakerToggle, UnavailableNote } from "
 import { useChat, SUGGESTIONS, type ChatApi } from "./chat/useChat";
 import { useStickToBottom } from "./chat/useStickToBottom";
 import { useVoice, type VoiceApi } from "./chat/useVoice";
+import { ZaakGesprekken } from "./ZaakGesprekken";
 
 const themes = createListCollection({
   items: [
@@ -1626,15 +1627,23 @@ function ZakenPage({
   );
 }
 
+// De zaakpagina volgt het MijnServices-ontwerp (Figma, Francesca): kerngegevens
+// in een balk onder de titel, een compacte statusstepper, documentkaarten en
+// Mijn Gesprekken. Kleuren en vormen komen uit de NLDS-light-tokens, zodat de
+// huisstijl-switcher blijft werken.
 function ZaakDetailPage({
   selectedCase,
   go,
   onRetry,
+  api,
 }: {
   selectedCase: Loadable<any> | null;
   go: (p: PageKey) => void;
   onRetry: () => void;
+  api: (path: string, init?: RequestInit) => Promise<Response>;
 }) {
+  const [alleDocumenten, setAlleDocumenten] = useState(false);
+  const [uitgeklapt, setUitgeklapt] = useState<number[]>([]);
   if (!selectedCase) return <p>Geen zaak geselecteerd.</p>;
   if (selectedCase.status !== "ready") {
     return (
@@ -1649,14 +1658,32 @@ function ZaakDetailPage({
     );
   }
   const zaak = selectedCase.data;
+  const gesloten = String(zaak.status).toLowerCase() === "gesloten";
+  const documenten: any[] = zaak.documenten || [];
+  const zichtbareDocumenten = alleDocumenten ? documenten : documenten.slice(0, 4);
+  const datumLang = (d: string) =>
+    new Date(d).toLocaleDateString("nl-NL", { day: "2-digit", month: "long", year: "numeric" });
 
   return (
     <>
-      <a className="back-link" href="#/zaken" onClick={navLink(go, "zaken")}>
-        <Icon id="icon-arrow" /> Terug naar overzicht
-      </a>
-
       <h1>{zaak.naam}</h1>
+
+      <dl className="zaak-meta">
+        <div>
+          <dt>Zaaknummer</dt>
+          <dd>{zaak.zaaknummer}</dd>
+        </div>
+        {zaak.datumAanvraag && (
+          <div>
+            <dt>Aanvraag ingediend op</dt>
+            <dd>{datumLang(zaak.datumAanvraag)}</dd>
+          </div>
+        )}
+        <div>
+          <dt>Status</dt>
+          <dd>{zaak.huidigeStatus || formatZaakStatus(zaak.status)}</dd>
+        </div>
+      </dl>
 
       {zaak.openstaandeTaken?.map((taak: any) => (
         <div key={taak.uuid} className="alert--warning zaak-alert" role="note">
@@ -1672,111 +1699,158 @@ function ZaakDetailPage({
         </div>
       ))}
 
-      {/* Status Timeline */}
-      <section className="section">
-        <h2>Statusverloop</h2>
-        <ol className="status-timeline">
-          {zaak.statushistorie?.map((step: any) => {
-            const isCompleted = step.status === "voltooid";
-            const isCurrent = step.status === "lopend";
-            const stepClass = isCompleted
-              ? "status-step status-step--done"
-              : isCurrent
-                ? "status-step status-step--current"
-                : "status-step";
+      <div className="zaak-kolom">
+        <section className="section zaak-sectie">
+          <h2>Status</h2>
+          <ol className="stepper">
+            {zaak.statushistorie
+              // Een gesloten zaak heeft geen lopende of geplande stap meer.
+              ?.filter((step: any) => step.status !== "gepland" || !gesloten)
+              .map((step: any, i: number, lijst: any[]) => {
+                const status = gesloten ? "voltooid" : step.status;
+                const huidig = gesloten ? i === lijst.length - 1 : status === "lopend";
+                const klaar = status === "voltooid" && !huidig;
+                const heeftToelichting = step.toelichting?.length > 0;
+                const open = huidig || uitgeklapt.includes(step.nummer);
+                const cls = huidig
+                  ? "stepper__stap stepper__stap--huidig"
+                  : klaar
+                    ? "stepper__stap stepper__stap--klaar"
+                    : "stepper__stap";
+                return (
+                  <li key={step.nummer} className={cls} aria-current={huidig ? "step" : undefined}>
+                    <span className="stepper__marker" aria-hidden="true">
+                      {klaar && <Icon id="icon-check" />}
+                    </span>
+                    <div className="stepper__body">
+                      {klaar && heeftToelichting ? (
+                        <button
+                          type="button"
+                          className="stepper__titel stepper__toggle"
+                          aria-expanded={open}
+                          onClick={() =>
+                            setUitgeklapt((u) =>
+                              u.includes(step.nummer)
+                                ? u.filter((n) => n !== step.nummer)
+                                : [...u, step.nummer],
+                            )
+                          }
+                        >
+                          {step.titel}
+                          <Icon id="icon-chevron-down" className="icon stepper__chevron" />
+                        </button>
+                      ) : (
+                        <span className="stepper__titel">{step.titel}</span>
+                      )}
+                      {klaar && <span className="visually-hidden"> (afgerond)</span>}
+                      {open &&
+                        step.toelichting?.map((t: string, j: number) => (
+                          <p key={j} className="stepper__toelichting">
+                            {t}
+                          </p>
+                        ))}
+                    </div>
+                  </li>
+                );
+              })}
+          </ol>
+        </section>
 
-            return (
-              <li key={step.nummer} className={stepClass}>
-                <span className="status-step__line" aria-hidden="true" />
-                <span className="status-step__marker">{isCompleted ? "✓" : step.nummer}</span>
-                <div className="status-step__body">
-                  <strong className="status-step__title">{step.titel}</strong>
-                  {step.toelichting?.map((desc: string, dIdx: number) => (
-                    <p key={dIdx} className="status-step__desc">
-                      {desc}
-                    </p>
-                  ))}
+        {documenten.length > 0 && (
+          <section className="section zaak-sectie">
+            <h2>Eerder toegevoegde documenten</h2>
+            {documenten.length > 4 && (
+              <button
+                type="button"
+                className="link-button"
+                aria-expanded={alleDocumenten}
+                onClick={() => setAlleDocumenten((v) => !v)}
+              >
+                {alleDocumenten ? "Toon minder documenten" : `Bekijk alle documenten (${documenten.length})`}
+              </button>
+            )}
+            <ul className="doc-kaarten">
+              {zichtbareDocumenten.map((doc: any, idx: number) => (
+                <li key={doc.uuid || idx} className="doc-kaart">
+                  <span className="doc-kaart__icoon" aria-hidden="true">
+                    <Icon id="icon-file" />
+                  </span>
+                  <span className="doc-kaart__tekst">
+                    <span className="doc-kaart__naam">
+                      {doc.naam} ({formatBestandstype(doc.formaat)},{" "}
+                      {formatBestandsgrootte(doc.bestandsgrootte)})
+                    </span>
+                    <span className="doc-kaart__meta">
+                      {datumLang(doc.datum)}
+                      {" · "}
+                      {doc.bron === "burger" ? "door u toegevoegd" : "van de gemeente"}
+                    </span>
+                  </span>
+                  <a
+                    className="doc-kaart__download"
+                    href={doc.downloadUrl}
+                    aria-label={`Download ${doc.naam}`}
+                  >
+                    <Icon id="icon-download" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {gesloten && (
+          <div className="melding melding--waarschuwing" role="note">
+            <Icon id="icon-alert" className="icon melding__icoon" />
+            <div>
+              <h2 className="melding__titel">Zaak is gesloten</h2>
+              <p>
+                U kunt hier geen gesprek starten. Heeft u aanvullende informatie of vragen over
+                deze zaak? Bel dan met uw gemeente via 14 + netnummer.
+              </p>
+            </div>
+          </div>
+        )}
+
+        <ZaakGesprekken
+          key={zaak.uuid}
+          zaakUrl={`${ZAKEN_API_ZAAK_BASIS}${zaak.uuid}`}
+          zaakGesloten={gesloten}
+          partijUrlEinde={`/partijen/${KLANT_PARTIJ_UUID}`}
+          api={api}
+        />
+
+        {zaak.contactmomenten?.length > 0 && (
+          <section className="section zaak-sectie">
+            <h2>Eerdere contactmomenten</h2>
+            <div className="panel zaak-rows">
+              {zaak.contactmomenten.map((contact: any, idx: number) => (
+                <div key={idx} className="zaak-contact">
+                  <span className="zaak-contact__date">
+                    {new Date(contact.datum).toLocaleDateString("nl-NL", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
+                  <span>
+                    <span className="zaak-contact__channel">{contact.kanaal}</span>
+                  </span>
+                  <span>{contact.tekst}</span>
                 </div>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-
-      {/* Case Details */}
-      <section className="section">
-        <h2>Details</h2>
-        <dl className="datalist">
-          <dt>Datum aanvraag</dt>
-          <dd>
-            {new Date(zaak.datumAanvraag).toLocaleDateString("nl-NL", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </dd>
-          <dt>Zaaknummer</dt>
-          <dd className="dd-mono">{zaak.zaaknummer}</dd>
-          <dt>Status</dt>
-          <dd>{zaak.huidigeStatus || formatZaakStatus(zaak.status)}</dd>
-        </dl>
-      </section>
-
-      {/* Case Documents */}
-      <section className="section">
-        <h2>Documenten</h2>
-        <div className="panel zaak-rows">
-          {zaak.documenten?.map((doc: any, idx: number) => (
-            <div key={idx} className="zaak-doc">
-              <div className="zaak-doc__name">
-                <Icon id="icon-clipboard" />
-                <span>{doc.naam}</span>
-                <span className="zaak-doc__type">
-                  ({formatBestandstype(doc.formaat)}, {formatBestandsgrootte(doc.bestandsgrootte)})
-                </span>
-              </div>
-              <span>
-                {new Date(doc.datum).toLocaleDateString("nl-NL", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                })}
-              </span>
-              <span className="zaak-doc__bron">
-                {doc.bron === "burger" ? "Door u geüpload" : "Van de gemeente"}
-              </span>
-              <a className="zaak-doc__download" href={doc.downloadUrl}>
-                Download
-              </a>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Contact Timeline */}
-      <section className="section">
-        <h2>Eerdere contactmomenten</h2>
-        <div className="panel zaak-rows">
-          {zaak.contactmomenten?.map((contact: any, idx: number) => (
-            <div key={idx} className="zaak-contact">
-              <span className="zaak-contact__date">
-                {new Date(contact.datum).toLocaleDateString("nl-NL", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                })}
-              </span>
-              <span>
-                <span className="zaak-contact__channel">{contact.kanaal}</span>
-              </span>
-              <span>{contact.tekst}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+          </section>
+        )}
+      </div>
     </>
   );
 }
+
+// MijnZaken `next` geeft (nog) geen URL van de zaak in de Zaken API, terwijl
+// `aanleidingZaak` in de Gesprekken API die wel verwacht. Tot dat is opgelost
+// leiden we de URL af van de uuid, gelijk aan de voorbeelden in de specs.
+const ZAKEN_API_ZAAK_BASIS = "https://zaken.example.com/api/v1/zaken/";
 
 const KLANT_PARTIJ_UUID = "a8f3c1d2-7e44-4b1a-9c0f-123456789abc";
 
@@ -2940,6 +3014,8 @@ export function App() {
   };
 
   const [lastCaseUuid, setLastCaseUuid] = useState<string | null>(null);
+  const casesRef = useRef<any[]>([]);
+  casesRef.current = cases.data;
 
   const loadCaseDetail = useCallback(
     async (uuid: string) => {
@@ -2951,7 +3027,11 @@ export function App() {
         });
         if (!res.ok)
           throw new Error(`Verzoek mislukte (HTTP ${res.status} ${res.statusText || ""})`.trim());
-        const data = await res.json();
+        const detail = await res.json();
+        // De mock geeft voor elke uuid hetzelfde voorbeeld. Neem daarom de
+        // kerngegevens over uit de rij in de lijst waarop is geklikt.
+        const rij = casesRef.current.find((z: any) => z.uuid === uuid);
+        const data = rij ? { ...detail, ...rij } : detail;
         // Openstaande taken bij deze zaak komen uit MijnTaken, gekoppeld via de URN van de zaak.
         let openstaandeTaken: any[] = [];
         if (data.urn) {
@@ -3135,11 +3215,24 @@ export function App() {
         <a href="#/home" onClick={navLink(go, "home")}>
           Home
         </a>
-        {page !== "home" && (
+        {page === "zaak-detail" ? (
           <>
             {" › "}
-            <span aria-current="page">{labels[page]}</span>
+            <a href="#/zaken" onClick={navLink(go, "zaken")}>
+              {labels.zaken}
+            </a>
+            {" › "}
+            <span aria-current="page">
+              {selectedCase?.status === "ready" ? selectedCase.data.naam : labels[page]}
+            </span>
           </>
+        ) : (
+          page !== "home" && (
+            <>
+              {" › "}
+              <span aria-current="page">{labels[page]}</span>
+            </>
+          )
         )}
       </nav>
 
@@ -3259,6 +3352,7 @@ export function App() {
                 selectedCase={selectedCase}
                 go={go}
                 onRetry={() => lastCaseUuid && loadCaseDetail(lastCaseUuid)}
+                api={chatApiCall}
               />
             )}
             {page === "gegevens" && <GegevensPage gegevens={gegevens} onRetry={loadGegevens} />}

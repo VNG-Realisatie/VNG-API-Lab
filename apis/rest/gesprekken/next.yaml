@@ -337,6 +337,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GesprekList'
+              examples:
+                gesprekkenBijZaak:
+                  summary: Een open en een gesloten gesprek bij dezelfde zaak
+                  value:
+                    next: null
+                    results:
+                      - uuid: "6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a51"
+                        url: "https://gesprekken.example.com/api/v1/gesprekken/6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a51"
+                        referentie: "2026-GEM-00412"
+                        aanvangsmomentGesprek: "2026-07-12T13:30:00+02:00"
+                        momentEindeGesprek: null
+                        contactmoment: null
+                        gespreksonderwerp: "Vraag over de offerte woningverbetering"
+                        aanleidingZaak: "https://zaken.example.com/api/v1/zaken/550e8400-e29b-41d4-a716-446655440000"
+                        aanleidingThema: null
+                        aanleidingProductDienst: null
+                        aanleidingAgendaAfspraak: null
+                        aanleidingPlan: null
+                        laatsteBijdrage:
+                          uuid: "8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c72"
+                          url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c72"
+                          verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
+                          tekstFragment: "Hartelijk dank voor uw bericht. Wij hebben uw vraag in goede orde ontvangen."
+                          leveringsmoment: "2026-07-13T09:30:00+02:00"
+                          aantalBijlagen: 0
+                      - uuid: "6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a52"
+                        url: "https://gesprekken.example.com/api/v1/gesprekken/6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a52"
+                        referentie: "2026-GEM-00377"
+                        aanvangsmomentGesprek: "2026-06-12T10:00:00+02:00"
+                        momentEindeGesprek: "2026-06-15T16:20:00+02:00"
+                        contactmoment: "https://klantinteracties.example.com/api/v1/klantcontacten/9e4c3f5b-6d7a-4b8c-9d2e-3f4a5b6c7d81"
+                        gespreksonderwerp: "Afspraak geluidsonderzoek verzetten"
+                        aanleidingZaak: "https://zaken.example.com/api/v1/zaken/550e8400-e29b-41d4-a716-446655440000"
+                        aanleidingThema: null
+                        aanleidingProductDienst: null
+                        aanleidingAgendaAfspraak: null
+                        aanleidingPlan: null
+                        laatsteBijdrage:
+                          uuid: "8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c79"
+                          url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c79"
+                          verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
+                          tekstFragment: "De afspraak is verzet naar woensdag 5 januari."
+                          leveringsmoment: "2026-06-15T16:15:00+02:00"
+                          aantalBijlagen: 0
         "400":
           $ref: '#/components/responses/400'
         "401":
@@ -433,6 +477,62 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GesprekDetail'
+              examples:
+                openGesprek:
+                  summary: Open gesprek met een vraag van de inwoner en een automatisch antwoord
+                  value:
+                    uuid: "6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a51"
+                    url: "https://gesprekken.example.com/api/v1/gesprekken/6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a51"
+                    referentie: "2026-GEM-00412"
+                    aanvangsmomentGesprek: "2026-07-12T13:30:00+02:00"
+                    momentEindeGesprek: null
+                    contactmoment: null
+                    gespreksonderwerp: "Vraag over de offerte woningverbetering"
+                    aanleidingZaak: "https://zaken.example.com/api/v1/zaken/550e8400-e29b-41d4-a716-446655440000"
+                    aanleidingThema: null
+                    aanleidingProductDienst: null
+                    aanleidingAgendaAfspraak: null
+                    aanleidingPlan: null
+                    gespreksdeelnames:
+                      - uuid: "7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
+                        url: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
+                        gesprek: "https://gesprekken.example.com/api/v1/gesprekken/6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a51"
+                        aanvangsmomentDeelname: "2026-07-12T13:30:00+02:00"
+                        momentEindeDeelname: null
+                        type: partij
+                        partij: "https://klantinteracties.example.com/api/v1/partijen/a8f3c1d2-7e44-4b1a-9c0f-123456789abc"
+                        actor: null
+                        naam: "Jeroen van Drouwen"
+                        namens: null
+                      - uuid: "7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
+                        url: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
+                        gesprek: "https://gesprekken.example.com/api/v1/gesprekken/6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a51"
+                        aanvangsmomentDeelname: "2026-07-12T13:30:00+02:00"
+                        momentEindeDeelname: null
+                        type: actor
+                        partij: null
+                        actor: "https://klantinteracties.example.com/api/v1/actoren/3f2a9c1e-0b7d-4e5a-9f1c-2d3e4f5a6b7c"
+                        naam: "Gemeente Demodam"
+                        namens: null
+                    gespreksbijdragen:
+                      - uuid: "8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c71"
+                        url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c71"
+                        automatisch: false
+                        leveringsmoment: "2026-07-12T13:30:00+02:00"
+                        verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
+                        tekstGespreksBijdrage: "Ik heb de offerte voor de woningverbetering geüpload. Moet ik ook een rapport van de aannemer aanleveren, of is de offerte genoeg?"
+                        gesprek: "https://gesprekken.example.com/api/v1/gesprekken/6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a51"
+                        isReactieOp: null
+                        bijlagen: []
+                      - uuid: "8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c72"
+                        url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c72"
+                        automatisch: true
+                        leveringsmoment: "2026-07-13T09:30:00+02:00"
+                        verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
+                        tekstGespreksBijdrage: "Hartelijk dank voor uw bericht. Wij hebben uw vraag in goede orde ontvangen.\n\nWij streven ernaar om binnen 2 werkdagen te reageren. Hebt u in de tussentijd aanvullende informatie of vragen? Dan kunt u reageren op dit bericht.\n\nMet vriendelijke groet,\nGemeente Demodam"
+                        gesprek: "https://gesprekken.example.com/api/v1/gesprekken/6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a51"
+                        isReactieOp: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c71"
+                        bijlagen: []
         "400":
           $ref: '#/components/responses/400'
         "401":

@@ -1,6 +1,7 @@
 const express = require("express");
 const { createProxyMiddleware } = require("http-proxy-middleware");
 const fg = require("fast-glob");
+const { registerGesprekkenLive } = require("./gesprekken-live");
 const { spawn } = require("child_process");
 const path = require("path");
 const net = require("net");
@@ -197,7 +198,7 @@ async function startMocks() {
     );
     res.header(
       "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, Accept, Prefer, prefer",
+      "Content-Type, Authorization, Accept, Prefer, prefer, Last-Event-ID",
     );
     if (req.method === "OPTIONS") {
       return res.sendStatus(204);
@@ -221,6 +222,10 @@ async function startMocks() {
       mocks: { ready: ready.filter(Boolean).length, total: specFiles.length },
     });
   });
+
+  // Gesprekken: SSE en schrijven gaan langs een kleine live-mock, de rest
+  // blijft Prism (zie scripts/gesprekken-live.js).
+  registerGesprekkenLive(app);
 
   // Fly-proxy moet poort 4010 meteen kunnen bereiken — vóór glob/Prism-start.
   await listenGateway(app, mainPort);
