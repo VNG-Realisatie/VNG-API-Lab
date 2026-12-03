@@ -62,7 +62,7 @@ function compareVersions(a, b) {
 // van de spec achter specUrl (voor deze mocks: een statische
 // `Authorization: Bearer dummy-token`, zie defaultMockHeaders in de
 // frontend), dus dat dupliceert dit manifest bewust niet.
-function buildDiscoveryManifest(specFiles, mainPort) {
+function buildDiscoveryManifest(specFiles, origin) {
   const byService = new Map();
   for (const spec of specFiles) {
     const service = path.basename(path.dirname(spec));
@@ -85,7 +85,7 @@ function buildDiscoveryManifest(specFiles, mainPort) {
     const primary = versions[0];
     return {
       service,
-      baseUrl: `http://localhost:${mainPort}${primary.apiPath}`,
+      baseUrl: `${origin}${primary.apiPath}`,
       specUrl: `/docs/bundled/apis_rest_${service}_${primary.version}.yaml`,
       label: `${primary.title} (mock, ${primary.version})`,
     };
@@ -381,9 +381,13 @@ async function startMocks() {
   // /.well-known/federated-resources, maar dan voor de kale mocks. Publiek,
   // onbeveiligd, elke origin toegestaan (de globale CORS-middleware boven
   // in dit bestand dekt dat al af).
-  const discoveryManifest = buildDiscoveryManifest(specFiles, mainPort);
-  app.get("/.well-known/federated-resources", (_req, res) => {
-    res.json(discoveryManifest);
+  // baseUrl volgt de host waarop de gateway wordt aangeroepen: lokaal
+  // localhost, op Fly https://vng-interactie-mocks.fly.dev. Een vaste
+  // localhost-URL liet mijnoverheid.chat in productie naar localhost bellen.
+  app.get("/.well-known/federated-resources", (req, res) => {
+    const proto = String(req.headers["x-forwarded-proto"] || req.protocol).split(",")[0].trim();
+    const host = req.headers["x-forwarded-host"] || req.headers.host || `localhost:${mainPort}`;
+    res.json(buildDiscoveryManifest(specFiles, `${proto}://${host}`));
   });
 
   console.log("");
