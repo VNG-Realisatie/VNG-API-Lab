@@ -2703,7 +2703,8 @@ a.table-row:hover .bericht__subject {
 .zaak-meta > div {
   display: flex;
   gap: 6px;
-  padding: 4px 20px;
+  padding: 4px 16px;
+  font-size: 0.95rem;
 }
 .zaak-meta > div:first-child {
   padding-left: 0;
@@ -3099,4 +3100,29 @@ a.table-row:hover .bericht__subject {
   .bijdrage {
     max-width: 100%;
   }
+}
+
+/* Datum bij een statusstap, en "Nieuw" op een nog niet geopend document. */
+.stepper__datum {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+.doc-kaart--nieuw {
+  border-left: 3px solid var(--flag-border);
+}
+.doc-kaart__nieuw {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--warn-fg);
+}
+.doc-kaart__nieuw::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--flag-border);
 }

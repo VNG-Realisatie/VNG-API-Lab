@@ -26,6 +26,8 @@ const zaken = [
     status: "open",
     huidigeStatus: "In behandeling",
     datumAanvraag: "2024-10-17",
+    verwachteEinddatum: "2025-01-17",
+    bronUrl: "https://zaken.example.com/api/v1/zaken/550e8400-e29b-41d4-a716-446655440000",
   },
   {
     klantId: "klant-b",
@@ -36,6 +38,8 @@ const zaken = [
     status: "open",
     huidigeStatus: "Ontvangen",
     datumAanvraag: "2024-09-29",
+    verwachteEinddatum: null,
+    bronUrl: "https://zaken.example.com/api/v1/zaken/9a2b3c4d-5e6f-4a8b-9c0d-1e2f3a4b5c6d",
   },
 ];
 
@@ -71,7 +75,9 @@ const zonderKlant = ({ klantId, ...r }) => r;
 
 const zaakDetail = (z) => ({
   ...zonderKlant(z),
-  statushistorie: [{ nummer: 1, titel: z.huidigeStatus, status: "lopend" }],
+  statushistorie: [
+    { nummer: 1, titel: z.huidigeStatus, status: "lopend", datum: `${z.datumAanvraag}T09:00:00+01:00` },
+  ],
   documenten: [
     {
       uuid: "c1a0e2b4-1111-4a1a-8a1a-000000000002",
@@ -81,6 +87,7 @@ const zaakDetail = (z) => ({
       datum: z.datumAanvraag,
       bron: "organisatie",
       downloadUrl: `${BASIS}/documenten/c1a0e2b4-1111-4a1a-8a1a-000000000002/download`,
+      geopendOp: null,
     },
   ],
   contactmomenten: [],

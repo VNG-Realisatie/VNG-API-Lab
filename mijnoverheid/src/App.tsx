@@ -1659,7 +1659,10 @@ function ZaakDetailPage({
   }
   const zaak = selectedCase.data;
   const gesloten = String(zaak.status).toLowerCase() === "gesloten";
-  const documenten: any[] = zaak.documenten || [];
+  // Nieuwste eerst, zoals in het ontwerp.
+  const documenten: any[] = [...(zaak.documenten || [])].sort((a, b) =>
+    String(b.datum).localeCompare(String(a.datum)),
+  );
   const zichtbareDocumenten = alleDocumenten ? documenten : documenten.slice(0, 4);
   const datumLang = (d: string) =>
     new Date(d).toLocaleDateString("nl-NL", { day: "2-digit", month: "long", year: "numeric" });
@@ -1679,10 +1682,18 @@ function ZaakDetailPage({
             <dd>{datumLang(zaak.datumAanvraag)}</dd>
           </div>
         )}
-        <div>
-          <dt>Status</dt>
-          <dd>{zaak.huidigeStatus || formatZaakStatus(zaak.status)}</dd>
-        </div>
+        {zaak.verwachteEinddatum && !gesloten && (
+          <div>
+            <dt>Verwachte uitslag</dt>
+            <dd>{datumLang(zaak.verwachteEinddatum)}</dd>
+          </div>
+        )}
+        {gesloten && (
+          <div>
+            <dt>Status</dt>
+            <dd>{zaak.huidigeStatus || formatZaakStatus(zaak.status)}</dd>
+          </div>
+        )}
       </dl>
 
       {zaak.openstaandeTaken?.map((taak: any) => (
@@ -1743,6 +1754,11 @@ function ZaakDetailPage({
                         <span className="stepper__titel">{step.titel}</span>
                       )}
                       {klaar && <span className="visually-hidden"> (afgerond)</span>}
+                      {open && step.datum && (
+                        <time className="stepper__datum" dateTime={step.datum}>
+                          {datumLang(step.datum)}
+                        </time>
+                      )}
                       {open &&
                         step.toelichting?.map((t: string, j: number) => (
                           <p key={j} className="stepper__toelichting">
@@ -1771,11 +1787,15 @@ function ZaakDetailPage({
             )}
             <ul className="doc-kaarten">
               {zichtbareDocumenten.map((doc: any, idx: number) => (
-                <li key={doc.uuid || idx} className="doc-kaart">
+                <li
+                  key={doc.uuid || idx}
+                  className={`doc-kaart${doc.geopendOp === null ? " doc-kaart--nieuw" : ""}`}
+                >
                   <span className="doc-kaart__icoon" aria-hidden="true">
                     <Icon id="icon-file" />
                   </span>
                   <span className="doc-kaart__tekst">
+                    {doc.geopendOp === null && <span className="doc-kaart__nieuw">Nieuw</span>}
                     <span className="doc-kaart__naam">
                       {doc.naam} ({formatBestandstype(doc.formaat)},{" "}
                       {formatBestandsgrootte(doc.bestandsgrootte)})
@@ -1812,13 +1832,15 @@ function ZaakDetailPage({
           </div>
         )}
 
-        <ZaakGesprekken
-          key={zaak.uuid}
-          zaakUrl={`${ZAKEN_API_ZAAK_BASIS}${zaak.uuid}`}
-          zaakGesloten={gesloten}
-          partijUrlEinde={`/partijen/${KLANT_PARTIJ_UUID}`}
-          api={api}
-        />
+        {zaak.bronUrl && (
+          <ZaakGesprekken
+            key={zaak.uuid}
+            zaakUrl={zaak.bronUrl}
+            zaakGesloten={gesloten}
+            partijUrlEinde={`/partijen/${KLANT_PARTIJ_UUID}`}
+            api={api}
+          />
+        )}
 
         {zaak.contactmomenten?.length > 0 && (
           <section className="section zaak-sectie">
@@ -1846,11 +1868,6 @@ function ZaakDetailPage({
     </>
   );
 }
-
-// MijnZaken `next` geeft (nog) geen URL van de zaak in de Zaken API, terwijl
-// `aanleidingZaak` in de Gesprekken API die wel verwacht. Tot dat is opgelost
-// leiden we de URL af van de uuid, gelijk aan de voorbeelden in de specs.
-const ZAKEN_API_ZAAK_BASIS = "https://zaken.example.com/api/v1/zaken/";
 
 const KLANT_PARTIJ_UUID = "a8f3c1d2-7e44-4b1a-9c0f-123456789abc";
 
