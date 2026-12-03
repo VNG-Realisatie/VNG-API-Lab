@@ -58,9 +58,14 @@ async function fetchDiscoveredBases(): Promise<Record<string, string>> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const manifest = await res.json();
   const map: Record<string, string> = {};
+  const opLocalhost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
   for (const r of manifest.resources || []) {
     if (r && typeof r.service === "string" && typeof r.baseUrl === "string") {
-      map[r.service] = r.baseUrl;
+      // Relatieve baseUrl's gelden ten opzichte van de discovery-bron.
+      const base = new URL(r.baseUrl, getDefaultApiBase()).toString().replace(/\/$/, "");
+      // Een localhost-basis werkt alleen voor wie de app zelf lokaal draait.
+      if (!opLocalhost && /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(base)) continue;
+      map[r.service] = base;
     }
   }
   return map;
