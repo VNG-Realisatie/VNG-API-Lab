@@ -4,6 +4,43 @@ import yaml from "js-yaml";
 import UmlDiagram from "./UmlDiagram";
 import ResourceTopBar from "./ResourceTopBar";
 import ArazzoView from "./ArazzoView";
+import SchemaTable from "./SchemaTable";
+import { mergeSchema, resolveExternalRefs } from "./schemaUtils";
+
+function ExampleValue({ value }) {
+  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  return <pre className="ev-code">{text}</pre>;
+}
+
+function NamedSchemas({ title, root, schemas, intro }) {
+  const entries = Object.entries(schemas || {});
+  if (!entries.length) return null;
+  return (
+    <div className="pattern-section">
+      <h3>{title}</h3>
+      {intro && <p className="ev-muted">{intro}</p>}
+      {entries.map(([name, schema]) => {
+        const description = mergeSchema(root, schema).schema?.description;
+        return (
+          <details key={name} className="named-schema" id={`schema-${name}`}>
+            <summary>
+              <code>{name}</code>
+              {description && (
+                <span
+                  className="named-schema-desc"
+                  dangerouslySetInnerHTML={{
+                    __html: marked.parseInline(description.replace(/\s+/g, " ").split(/(?<=[.!?])\s/)[0]),
+                  }}
+                />
+              )}
+            </summary>
+            <SchemaTable root={root} schema={schema} />
+          </details>
+        );
+      })}
+    </div>
+  );
+}
 
 function resolveRefLink(currentPath, refPath) {
   if (!refPath) return "#";
@@ -105,6 +142,23 @@ function findResourceEntry(portalData, path) {
 export default function FileView({ path, portalData, navigate }) {
   const [content, setContent] = useState("Laden...");
   const [schema, setSchema] = useState(null);
+  // Zelfde document, maar met externe $refs opgehaald, voor de schema-tabellen.
+  const [resolved, setResolved] = useState(null);
+
+  useEffect(() => {
+    setResolved(null);
+    if (!schema || typeof schema !== "object") return undefined;
+    let cancelled = false;
+    resolveExternalRefs(schema, path, (url) => fetch(url).then((r) => r.text()))
+      .then((doc) => {
+        if (!cancelled) setResolved(doc);
+      })
+      .catch((e) => console.error("Fout bij ophalen externe refs:", e));
+    return () => {
+      cancelled = true;
+    };
+  }, [schema, path]);
+  const schemaRoot = resolved || schema;
 
   useEffect(() => {
     setSchema(null);
@@ -284,6 +338,88 @@ export default function FileView({ path, portalData, navigate }) {
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {/* Headers for Patterns */}
+          {isPattern && schema.headers && (
+            <div className="pattern-section">
+              <h3>Headers</h3>
+              <ul className="pattern-list">
+                {Object.entries(schema.headers).map(([key, header]) => (
+                  <li key={key} className="pattern-card">
+                    <strong style={{ fontSize: "1.1em" }}>{key}</strong>
+                    {header?.schema?.type && <span className="pattern-type-chip">{header.schema.type}</span>}
+                    {header?.description && (
+                      <div
+                        className="pattern-body-text"
+                        dangerouslySetInnerHTML={{ __html: marked.parse(header.description) }}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Security schemes for Patterns */}
+          {isPattern && schema.securitySchemes && (
+            <div className="pattern-section">
+              <h3>Security schemes</h3>
+              <ul className="pattern-list">
+                {Object.entries(schema.securitySchemes).map(([key, scheme]) => (
+                  <li key={key} className="pattern-card">
+                    <strong style={{ fontSize: "1.1em" }}>{key}</strong>
+                    <span className="pattern-type-chip">
+                      {[scheme?.type, scheme?.scheme, scheme?.bearerFormat].filter(Boolean).join(" · ")}
+                    </span>
+                    {scheme?.description && (
+                      <div
+                        className="pattern-body-text"
+                        dangerouslySetInnerHTML={{ __html: marked.parse(scheme.description) }}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Schemas for Patterns, $defs for JSON Schemas */}
+          {isPattern && <NamedSchemas title="Schema's" root={schemaRoot} schemas={schemaRoot.schemas} />}
+          {isSchema && schema.properties && (
+            <div className="pattern-section">
+              <h3>Velden</h3>
+              <SchemaTable root={schemaRoot} schema={schemaRoot} showDescription={false} />
+            </div>
+          )}
+          {isSchema && (
+            <NamedSchemas
+              title="Definities"
+              root={schemaRoot}
+              schemas={schemaRoot.$defs || schemaRoot.definitions}
+            />
+          )}
+
+          {/* Examples for Patterns */}
+          {isPattern && schema.examples && (
+            <div className="pattern-section">
+              <h3>Voorbeelden</h3>
+              {Object.entries(schema.examples).map(([key, example]) => (
+                <details key={key} className="named-schema">
+                  <summary>
+                    <code>{key}</code>
+                    {example?.summary && <span className="named-schema-desc">{example.summary}</span>}
+                  </summary>
+                  {example?.description && (
+                    <div
+                      className="pattern-body-text"
+                      dangerouslySetInnerHTML={{ __html: marked.parse(example.description) }}
+                    />
+                  )}
+                  {example?.value !== undefined && <ExampleValue value={example.value} />}
+                </details>
+              ))}
             </div>
           )}
 
