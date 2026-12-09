@@ -4,6 +4,7 @@ import HomeView from "./HomeView";
 import MarkdownView from "./MarkdownView";
 import FileView from "./FileView";
 import ScalarView from "./ScalarView";
+import MijnServicesView from "./MijnServicesView";
 
 function getParams() {
   const params = new URLSearchParams(window.location.search);
@@ -11,6 +12,7 @@ function getParams() {
     url: params.get("url"),
     doc: params.get("doc"),
     file: params.get("file"),
+    page: params.get("page"),
   };
 }
 
@@ -32,10 +34,14 @@ export default function App() {
   const navigate = (query) => {
     window.history.pushState(null, "", "/?" + query);
     setParams(getParams());
+    document.querySelector("#root > main")?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   };
 
   let view;
-  if (params.url) {
+  if (params.page === "mijnservices") {
+    view = <MijnServicesView data={portalData} navigate={navigate} />;
+  } else if (params.url) {
     view = <ScalarView url={params.url} portalData={portalData} navigate={navigate} />;
   } else if (params.doc) {
     view = <MarkdownView path={params.doc} portalData={portalData} />;
