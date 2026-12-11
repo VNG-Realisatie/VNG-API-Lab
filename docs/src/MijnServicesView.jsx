@@ -5,11 +5,11 @@ import { marked } from "marked";
 const DOC_PATH = "docs/mijnservices-wie-doet-wat.md";
 
 // Praatplaat: waar het MijnServices-project wel en niet van is.
-// scope: "ours" = van MijnServices, "not" = niet van ons (wel nodig), "lopend" = lopend werk van ons.
+// scope: "ours" = MijnServices, "not" = Common Ground (wel nodig), "lopend" = lopend werk van ons.
 
 const SCOPE_LABEL = {
-  ours: "Van MijnServices",
-  not: "Niet van ons, wel nodig",
+  ours: "MijnServices",
+  not: "Common Ground",
   lopend: "Lopend werk",
 };
 
@@ -73,10 +73,10 @@ const BACKEND = [
   },
   {
     id: "platform",
-    title: "Platform Dienstverlening",
-    sub: "Open source, door koplopers",
+    title: "Koplopers",
+    sub: "Bouwen met open source",
     scope: "not",
-    text: "De koplopers bouwen dit platform uit open-sourceapplicaties. De Solution Building Blocks (SBB's) daarin zijn gebouwd in GZAC/Valtimo.",
+    text: "De koplopers bouwen hun dienstverlening uit open-sourceapplicaties. De Solution Building Blocks (SBB's) daarin zijn gebouwd in GZAC/Valtimo.",
   },
   {
     id: "abb",
@@ -173,7 +173,7 @@ const LAGEN = [
   {
     id: "klantroute",
     title: "Generieke klantroute",
-    owner: "Van MijnServices",
+    owner: "MijnServices",
     scope: "ours",
     text: "Laat zien hoe inwoners en ondernemers zich in het algemeen door de gemeentelijke dienstverlening bewegen, los van domein of dienst. De routes zijn gebouwd uit meer dan 200 klantreisonderzoeken. Ze geven gemeenten een gezamenlijke taal om verbeterpunten te vinden en te bespreken.",
     link: { label: "Generieke klantroutes op vng.nl", href: "https://vng.nl/artikelen/generieke-klantroutes" },
@@ -181,14 +181,14 @@ const LAGEN = [
   {
     id: "generieke-sbp",
     title: "Generieke service blueprints",
-    owner: "Van MijnServices",
+    owner: "MijnServices",
     scope: "ours",
     text: "Een uitwerking van de generieke klantroute in een generieke service blueprint. Die groeit mee: met elke MijnService die erbij komt, breiden we de generieke blueprint uit.",
   },
   {
     id: "familie-sbp",
     title: "Service blueprints en klantreizen per productfamilie",
-    owner: "Van MijnServices",
+    owner: "MijnServices",
     scope: "ours",
     text: "Blueprints en klantreizen voor families van producten, zoals vergunningen en subsidies.",
   },
@@ -205,8 +205,8 @@ const ALL = [...CHANNELS, ...SERVICES, ...BACKEND, ...PRODUCTS, ...LOPEND];
 
 const FILTERS = [
   { id: "all", label: "Alles" },
-  { id: "ours", label: "Van ons" },
-  { id: "not", label: "Niet van ons" },
+  { id: "ours", label: "MijnServices" },
+  { id: "not", label: "Common Ground" },
 ];
 
 function matches(filter, scope) {
@@ -305,9 +305,9 @@ export default function MijnServicesView({ data, navigate }) {
           ))}
         </div>
         <div className="ms-legend" aria-hidden="true">
-          <span className="ms-legend-item ms-scope-ours">Van MijnServices</span>
+          <span className="ms-legend-item ms-scope-ours">MijnServices</span>
           <span className="ms-legend-item ms-scope-lopend">Lopend werk</span>
-          <span className="ms-legend-item ms-scope-not">Niet van ons</span>
+          <span className="ms-legend-item ms-scope-not">Common Ground</span>
         </div>
       </div>
 
@@ -354,7 +354,7 @@ export default function MijnServicesView({ data, navigate }) {
         <div className="ms-board">
           <section className="ms-zone ms-zone-ours" aria-labelledby="ms-z1">
             <h2 id="ms-z1" className="ms-zone-title">
-              Externe interactie <span>van ons</span>
+              Externe interactie <span>MijnServices</span>
             </h2>
             <p className="ms-zone-sub">Kanalen die de registers raadplegen</p>
             <div className="ms-stack">
@@ -387,7 +387,7 @@ export default function MijnServicesView({ data, navigate }) {
 
           <section className="ms-zone ms-zone-not" aria-labelledby="ms-z3">
             <h2 id="ms-z3" className="ms-zone-title">
-              Interne interactie <span>niet van ons, wel nodig</span>
+              Interne interactie <span>Common Ground</span>
             </h2>
             <p className="ms-zone-sub">Systemen die de registers vullen</p>
             <div className="ms-stack">
