@@ -316,8 +316,8 @@ export default function MijnServicesView({ data, navigate }) {
           Van klantreis naar proces
         </h2>
         <p className="ms-lagen-intro">
-          Projectmanager Rene Wanders werkt in MijnServices aan de hoogste abstractielagen: de
-          klantreis en het proces. Van boven naar beneden worden ze concreter.
+          De projectmanager van MijnServices werkt aan de hoogste abstractielagen: de klantreis en
+          het proces. Van boven naar beneden worden ze concreter.
         </p>
         <ol className="ms-lagen-list">
           {LAGEN.map((laag, i) => (
