@@ -1410,3 +1410,88 @@ a.arazzo-chip:hover { background: #e0eaff; }
 .ms-doc .markdown-content th {
   background: var(--bg-white);
 }
+
+/* Abstractielagen: van klantreis naar proces */
+.ms-lagen {
+  margin: 8px 0 28px;
+}
+.ms-lagen-intro {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  max-width: 52em;
+}
+.ms-lagen-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ms-laag {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--ms-ours-border);
+  background: var(--ms-ours-bg);
+  color: var(--ms-ours-text);
+  transition: opacity 0.15s;
+}
+.ms-laag.ms-scope-not {
+  border-style: dashed;
+  border-color: var(--ms-not-border);
+  background: var(--ms-zone-not);
+  color: var(--ms-not-text);
+}
+.ms-laag-split {
+  margin-top: 14px;
+}
+.ms-laag.is-dim {
+  opacity: 0.3;
+}
+.ms-laag-nr {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: var(--bg-white);
+  border: 1.5px solid currentColor;
+}
+.ms-laag-body {
+  min-width: 0;
+}
+.ms-laag-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.ms-laag h3 {
+  margin: 0;
+  font-size: 1.05em;
+  color: inherit;
+}
+.ms-laag p {
+  margin: 4px 0 0;
+  line-height: 1.55;
+  max-width: 60em;
+}
+.ms-laag a {
+  display: inline-block;
+  margin-top: 6px;
+  font-weight: 600;
+}
+.ms-laag .ms-badge {
+  background: var(--bg-white);
+}
+@media (max-width: 760px) {
+  .ms-laag {
+    gap: 12px;
+    padding: 12px 14px;
+  }
+}

@@ -168,6 +168,39 @@ const PARTNERS = [
   "Logius",
 ];
 
+// De hoogste abstractielagen: van klantreis naar proces, van abstract naar concreet.
+const LAGEN = [
+  {
+    id: "klantroute",
+    title: "Generieke klantroute",
+    owner: "Van MijnServices",
+    scope: "ours",
+    text: "Laat zien hoe inwoners en ondernemers zich in het algemeen door de gemeentelijke dienstverlening bewegen, los van domein of dienst. De routes zijn gebouwd uit meer dan 200 klantreisonderzoeken. Ze geven gemeenten een gezamenlijke taal om verbeterpunten te vinden en te bespreken.",
+    link: { label: "Generieke klantroutes op vng.nl", href: "https://vng.nl/artikelen/generieke-klantroutes" },
+  },
+  {
+    id: "generieke-sbp",
+    title: "Generieke service blueprints",
+    owner: "Van MijnServices",
+    scope: "ours",
+    text: "Een uitwerking van de generieke klantroute in een generieke service blueprint. Die groeit mee: met elke MijnService die erbij komt, breiden we de generieke blueprint uit.",
+  },
+  {
+    id: "familie-sbp",
+    title: "Service blueprints en klantreizen per productfamilie",
+    owner: "Van MijnServices",
+    scope: "ours",
+    text: "Blueprints en klantreizen voor families van producten, zoals vergunningen en subsidies.",
+  },
+  {
+    id: "procesbibliotheek",
+    title: "Procesbibliotheek op basis van BPMN",
+    owner: "Koplopers en Common Ground",
+    scope: "not",
+    text: "De uitgewerkte processen in BPMN, inclusief de Architectural Building Blocks (ABB's).",
+  },
+];
+
 const ALL = [...CHANNELS, ...SERVICES, ...BACKEND, ...PRODUCTS, ...LOPEND];
 
 const FILTERS = [
@@ -277,6 +310,45 @@ export default function MijnServicesView({ data, navigate }) {
           <span className="ms-legend-item ms-scope-not">Niet van ons</span>
         </div>
       </div>
+
+      <section className="ms-lagen" aria-labelledby="ms-lagen-title">
+        <h2 id="ms-lagen-title" className="ms-section-title">
+          Van klantreis naar proces
+        </h2>
+        <p className="ms-lagen-intro">
+          Projectmanager Rene Wanders werkt in MijnServices aan de hoogste abstractielagen: de
+          klantreis en het proces. Van boven naar beneden worden ze concreter.
+        </p>
+        <ol className="ms-lagen-list">
+          {LAGEN.map((laag, i) => (
+            <li
+              key={laag.id}
+              className={
+                "ms-laag ms-scope-" +
+                laag.scope +
+                (matches(filter, laag.scope) ? "" : " is-dim") +
+                (i > 0 && laag.scope !== LAGEN[i - 1].scope ? " ms-laag-split" : "")
+              }
+            >
+              <span className="ms-laag-nr" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div className="ms-laag-body">
+                <div className="ms-laag-head">
+                  <h3>{laag.title}</h3>
+                  <span className="ms-badge">{laag.owner}</span>
+                </div>
+                <p>{laag.text}</p>
+                {laag.link && (
+                  <a href={laag.link.href} target="_blank" rel="noopener noreferrer">
+                    {laag.link.label} ↗
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <div className="ms-layout">
         <div className="ms-board">
