@@ -1495,3 +1495,18 @@ a.arazzo-chip:hover { background: #e0eaff; }
     padding: 12px 14px;
   }
 }
+
+/* Andere projecten: buiten MijnServices én buiten Common Ground */
+.ms-scope-other.ms-item {
+  background: transparent;
+  border: 1.5px dotted var(--ms-not-border);
+  color: var(--text-muted);
+}
+.ms-detail.ms-scope-other {
+  border-left-color: var(--ms-not-border);
+}
+.ms-scope-other .ms-badge {
+  background: transparent;
+  border: 1px dotted var(--ms-not-border);
+  color: var(--text-muted);
+}

@@ -11,6 +11,7 @@ const SCOPE_LABEL = {
   ours: "MijnServices",
   not: "Common Ground",
   lopend: "Lopend werk",
+  other: "Andere projecten",
 };
 
 const CHANNELS = [
@@ -42,7 +43,7 @@ const CHANNELS = [
     id: "anderekanalen",
     title: "Andere kanalen",
     sub: "Van andere projecten",
-    scope: "not",
+    scope: "other",
     text: "Andere projecten mogen dezelfde API's vanuit andere kanalen aanroepen. Dat valt buiten het MijnServices-project.",
   },
 ];
