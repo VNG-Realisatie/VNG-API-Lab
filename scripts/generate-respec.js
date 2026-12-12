@@ -287,11 +287,11 @@ async function generateRespec() {
       specStatusText: { nl: { wv: "Werkversie" } },
       specTypeText: { nl: { hr: "Handreiking" } },
       sotdText: { nl: { sotd: "Status", wv: "Dit is een automatisch gegenereerd document." } },
-      thisVersion: "https://vng-realisatie.github.io/Interactie-APIs/docs/respec/${outputFileName}",
-      latestVersion: "https://vng-realisatie.github.io/Interactie-APIs/docs/respec/${outputFileName}",
-      edDraftURI: "https://github.com/VNG-Realisatie/Interactie-APIs",
+      thisVersion: "https://vng-api-lab.netlify.app/docs/respec/${outputFileName}",
+      latestVersion: "https://vng-api-lab.netlify.app/docs/respec/${outputFileName}",
+      edDraftURI: "https://github.com/VNG-Realisatie/VNG-API-Lab",
       editors: [{ name: "VNG Realisatie" }],
-      github: "https://github.com/VNG-Realisatie/Interactie-APIs",
+      github: "https://github.com/VNG-Realisatie/VNG-API-Lab",
     };
   </script>
   <script src="https://gitdocumentatie.logius.nl/publicatie/respec/builds/respec-nlgov.js" class="remove"></script>

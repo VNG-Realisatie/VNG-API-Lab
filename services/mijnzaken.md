@@ -2,7 +2,7 @@
 
 | Repository | Status `next` in dit lab |
 | --- | --- |
-| [Interactie-APIs](https://github.com/VNG-Realisatie/Interactie-APIs/tree/main/apis/rest/zaken) | Lab-voorstel (VNG API lab), naast de afgesproken subset. Zie [aansluitprofielen](/?doc=aansluitprofielen/README.md). |
+| [VNG-API-Lab](https://github.com/VNG-Realisatie/VNG-API-Lab/tree/main/apis/rest/zaken) | Lab-voorstel (VNG API lab), naast de afgesproken subset. Zie [aansluitprofielen](/?doc=aansluitprofielen/README.md). |
 
 Dit document beschrijft de functionele en technische richting van **MijnZaken**: het tonen van
 persoonsgebonden zaakinformatie binnen een MijnOmgeving. Het dient als servicebeschrijving in

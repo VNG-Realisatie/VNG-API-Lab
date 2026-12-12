@@ -1,13 +1,27 @@
-# CODEOWNERS - VNG API Standards & Schemas
+# CODEOWNERS: wie een review krijgt bij een wijziging.
+#
+# Alleen bestaande accounts of teams met schrijfrechten werken hier. Een regel
+# met een onbekende naam negeert GitHub stil, dus voeg een naam pas toe als het
+# account toegang heeft tot de repo. De laatste regel die matcht wint.
 
-# Gedeelde schemas en patronen vereisen goedkeuring van de Tech Lead of PO Generiek
-/schemas/ @vng-realisatie/tech-leads @vng-realisatie/po-generiek
-/patterns/ @vng-realisatie/tech-leads @vng-realisatie/po-generiek
+# Standaard: de beheerder van het lab.
+*                               @joepio
 
-# Specifieke API's vallen onder de PO Proces
-/apis/rest/ @vng-realisatie/po-proces
-/apis/events/ @vng-realisatie/po-proces
+# Regels, CI en tests. Wijzigingen hier raken elke andere PR.
+/.github/                       @joepio
+/scripts/check-*.mjs            @joepio
+/AGENTS.md                      @joepio
+/CONTRIBUTING.md                @joepio
+/aansluitprofielen/             @joepio
 
-# Governance en procesdocumentatie
-/docs/governance/ @vng-realisatie/community-managers
-/docs/rfcs/ @vng-realisatie/tech-leads
+# Gedeelde bouwblokken: een wijziging werkt door in meerdere API's.
+/schemas/                       @joepio
+/patterns/                      @joepio
+/architecture/                  @joepio
+
+# Mijn-API's. Voeg per domein de werkgroep of betrokken leveranciers toe
+# zodra hun accounts toegang hebben, bijvoorbeeld:
+#   /apis/rest/gesprekken/      @joepio @<roxit-account> @<maykin-account>
+#   /apis/rest/agenda/          @joepio @<werkgroep-mijnagenda>
+#   /apis/rest/zaken/           @joepio @<werkgroep-mijnzaken>
+/apis/rest/                     @joepio

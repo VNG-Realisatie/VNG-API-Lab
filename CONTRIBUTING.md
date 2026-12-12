@@ -6,9 +6,9 @@ Welkom! Dit repository is de centrale plek voor API-harmonisatie binnen de Neder
 
 Wil je een API, schema of patroon wijzigen? Gebruik dan GitHub als centrale plek voor afstemming en review:
 
-- Repository: https://github.com/VNG-Realisatie/Interactie-APIs
-- Issues: https://github.com/VNG-Realisatie/Interactie-APIs/issues
-- Pull Requests: https://github.com/VNG-Realisatie/Interactie-APIs/pulls
+- Repository: https://github.com/VNG-Realisatie/VNG-API-Lab
+- Issues: https://github.com/VNG-Realisatie/VNG-API-Lab/issues
+- Pull Requests: https://github.com/VNG-Realisatie/VNG-API-Lab/pulls
 
 Wijzigingsverzoeken starten bij voorkeur als issue. Concrete uitwerkingen en specificatiewijzigingen verlopen via een pull request, zodat review, discussie en besluitvorming zichtbaar blijven.
 
@@ -43,30 +43,32 @@ Een patroon zonder onderliggende ADR benoemt in één regel zijn herkomst, zodat
 
 ### 3. Implementatie (Pull Request)
 
-Pas na goedkeuring van het ontwerp wordt er code geschreven.
-
-- **Hergebruik verplicht**: Controleer eerst of er bestaande schemas in `schemas/` of patronen in `patterns/` zijn die je kunt gebruiken.
-- **Linter**: Elke PR wordt automatisch gecontroleerd door Spectral op basis van de Nederlandse API-strategie.
-- **CODEOWNERS**: Je PR vereist automatisch goedkeuring van de Tech Lead of PO zodra je gedeelde componenten wijzigt.
+- **Hergebruik**: Controleer eerst of er bestaande schemas in `schemas/` of patronen in `patterns/` zijn die je kunt gebruiken.
+- **Een PR, een soort wijziging**: imports van bestaande registers, specwijzigingen en demo- of portaalcode gaan in aparte PR's. Kleine PR's worden sneller gereviewd en botsen minder.
+- **CI**: Elke PR draait de versiebewaker, Spectral, de portaalbuild en de aansluitprofielen. Lokaal: `pnpm check`, `pnpm lint`, `pnpm test:aansluitprofielen`.
+- **CODEOWNERS**: [`.github/CODEOWNERS`](.github/CODEOWNERS) bepaalt wie automatisch om review wordt gevraagd.
 
 ### 4. Versiebeheer en het "next" patroon
 
-Tijdens de actieve ontwikkeling van een nieuwe (minor/major) versie van een API, schema of patroon hanteren we het **"next" patroon**:
+Een benoemde versie (`v0.2.1.yaml`, `v0.0.1.json`) is een gepubliceerd contract en **onveranderlijk**: niet wijzigen, hernoemen of verwijderen. Alle ontwikkeling gebeurt in `next`:
 
 - Als er nog geen `next` versie is, maak een kopie van de laatste versie (bijv. `v0.2.1.yaml` -> `next.yaml`).
-- Zet in de specificatie de `version` eigenschap expliciet op `"next"`.
 - De documentatie portal bepaalt de getoonde versie op basis van de **bestandsnaam**. Daardoor is `next.yaml` als concept/ontwikkelversie beschikbaar in de dropdown, maar **niet** de default voor gebruikers.
-- Pas bij een officiële release wordt `next.yaml` hernoemd naar het daadwerkelijke nieuwe versienummer (bijv. `v0.3.0.yaml`) en wordt de `version` eigenschap geüpdatet.
+- Bij een release wordt `next.yaml` gekopieerd naar het nieuwe versienummer (bijv. `v0.3.0.yaml`), met `info.version` gelijk aan de bestandsnaam en alle verwijzingen naar `next`-bestanden vastgezet op benoemde versies.
+- Een benoemde versie verwijst nooit naar een `next`-bestand.
 
-### 5. Promotie van Schemas
+### 5. Geimporteerde registers
 
-Nieuwe gedeelde schemas landen eerst in `schemas/candidates/`. Zodra een schema in minimaal twee verschillende services wordt gebruikt, wordt het gepromoveerd naar `schemas/v1/`.
+Mappen onder `apis/rest/` met een pakketnaam ervoor (`zgw-`, `haalcentraal-`, `openvtb-`, `openobject-`, `openproduct-`, `openklant-`, `openplan-`) zijn ongewijzigde kopieen van bestaande API's. Ze worden niet bewerkt. Een nieuwe versie van de bron is een nieuw bestand; een fout meld je bij de bron.
+
+### 6. De versiebewaker
+
+`scripts/check-versions.mjs` dwingt 4 en 5 af in CI. Moet een beschermd bestand bij hoge uitzondering toch wijzigen (bijvoorbeeld een beschadigde import), geef de PR dan het label `versie-uitzondering` en leg in de beschrijving uit waarom.
 
 ## Definition of Done
 
 Een bijdrage is pas 'klaar' als:
 
-- [ ] De linter (Spectral) geen fouten geeft.
-- [ ] De API-specificatie (OAS/AsyncAPI) valide is.
-- [ ] Er is verwezen naar een goedgekeurd Issue.
-- [ ] Eventuele nieuwe patronen zijn gedocumenteerd.
+- [ ] Alle CI-checks groen zijn (versiebewaker, Spectral, build, aansluitprofielen).
+- [ ] Er, waar van toepassing, is verwezen naar een issue.
+- [ ] Nieuwe patronen zijn gedocumenteerd en staan in de index in `architecture/adr/README.md`.

@@ -2,7 +2,7 @@
 
 | Repository | Status `next` in dit lab |
 | --- | --- |
-| [Interactie-APIs](https://github.com/VNG-Realisatie/Interactie-APIs/tree/main/apis/rest/producten) | Lab-voorstel, uitgewerkt door het VNG API lab. |
+| [VNG-API-Lab](https://github.com/VNG-Realisatie/VNG-API-Lab/tree/main/apis/rest/producten) | Lab-voorstel, uitgewerkt door het VNG API lab. |
 
 Dit document beschrijft de functionele en technische specificaties van de **MijnProducten** service.
 Het dient als servicebeschrijving voor implementatie en integratie van producten binnen een

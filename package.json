@@ -8,6 +8,8 @@
   },
   "scripts": {
     "lint": "spectral lint --fail-severity=error \"apis/**/*.yaml\" \"apis/**/*.yml\" \"patterns/**/*.yaml\" \"patterns/**/*.yml\"",
+    "check": "node scripts/check-versions.mjs --base origin/main",
+    "check:versions": "node scripts/check-versions.mjs",
     "lint:aansluitprofielen": "redocly lint aansluitprofielen/*/*.arazzo.yaml",
     "test:aansluitprofielen": "node aansluitprofielen/run.mjs",
     "convert-xmi": "node scripts/xmi-to-json-schema.js",
