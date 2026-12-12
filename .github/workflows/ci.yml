@@ -55,8 +55,37 @@ jobs:
       - name: Install dependencies
         run: npx pnpm@${{ env.PNPM_VERSION }} install --frozen-lockfile
 
-      - name: Run Spectral Linting
-        run: npx pnpm@${{ env.PNPM_VERSION }} lint
+      # Mijn-API's in next: elke waarschuwing faalt. Imports en benoemde versies:
+      # alleen fouten, want die bestanden passen we niet aan.
+      - name: Spectral, Mijn-API's (streng)
+        run: npx pnpm@${{ env.PNPM_VERSION }} lint:mijn
+
+      - name: Spectral, alle specs (alleen fouten)
+        run: npx pnpm@${{ env.PNPM_VERSION }} lint:alles
+
+      - name: Spectral, patronen
+        run: npx pnpm@${{ env.PNPM_VERSION }} lint:patronen
+
+  contracten:
+    name: Verwijzingen, schema's en links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        run: npx pnpm@${{ env.PNPM_VERSION }} install --frozen-lockfile
+
+      - name: Elke $ref komt uit
+        run: npx pnpm@${{ env.PNPM_VERSION }} check:refs
+
+      - name: JSON Schema's zijn geldig
+        run: npx pnpm@${{ env.PNPM_VERSION }} check:schemas
+
+      - name: Interne links kloppen
+        run: npx pnpm@${{ env.PNPM_VERSION }} check:links
 
   build:
     runs-on: ubuntu-latest

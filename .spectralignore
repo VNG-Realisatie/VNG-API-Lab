@@ -5,3 +5,4 @@ docs/bundled/**
 docs/respec/**
 node_modules/**
 public/**
+.lint-tmp/**

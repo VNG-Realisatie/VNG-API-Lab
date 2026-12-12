@@ -15,8 +15,9 @@ Deze regels worden in CI afgedwongen door `scripts/check-versions.mjs`. Een PR d
 Controleer lokaal voor je pusht:
 
 ```bash
-pnpm check   # versiebewaker
-pnpm lint    # Spectral
+pnpm check           # versiebewaker, $ref-check, schema's, links
+pnpm lint            # Spectral: Mijn-API's in next streng, de rest alleen fouten
+pnpm lint:patronen   # Spectral op de patronen (in een OpenAPI-wrapper)
 ```
 
 ## What this repo is

@@ -1,0 +1,37 @@
+# Laat reviewers zien wat een PR aan de API-contracten verandert, inclusief
+# breaking changes. Informatief: het rapport staat in de samenvatting van de run
+# en blokkeert de PR niet.
+name: API-wijzigingen
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apis/**"
+      - "patterns/**"
+      - "schemas/**"
+
+concurrency:
+  group: api-wijzigingen-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rapport:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Installeer oasdiff
+        run: go install github.com/oasdiff/oasdiff@v1.43.0
+      - name: Rapport
+        run: |
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          scripts/api-changelog.sh "origin/${{ github.base_ref }}" | tee -a "$GITHUB_STEP_SUMMARY"

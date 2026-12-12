@@ -22,3 +22,4 @@ docs/.respec-cache.json
 
 # Ruwe Respect-uitvoer van aansluitprofielen/run.mjs
 aansluitprofielen/results/raw/
+.lint-tmp/
