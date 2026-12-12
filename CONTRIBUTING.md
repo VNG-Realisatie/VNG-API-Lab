@@ -54,7 +54,7 @@ Een benoemde versie (`v0.2.1.yaml`, `v0.0.1.json`) is een gepubliceerd contract 
 
 - Als er nog geen `next` versie is, maak een kopie van de laatste versie (bijv. `v0.2.1.yaml` -> `next.yaml`).
 - De documentatie portal bepaalt de getoonde versie op basis van de **bestandsnaam**. Daardoor is `next.yaml` als concept/ontwikkelversie beschikbaar in de dropdown, maar **niet** de default voor gebruikers.
-- Bij een release wordt `next.yaml` gekopieerd naar het nieuwe versienummer (bijv. `v0.3.0.yaml`), met `info.version` gelijk aan de bestandsnaam en alle verwijzingen naar `next`-bestanden vastgezet op benoemde versies.
+- Een release doe je met `pnpm release <map> <X.Y.Z>`, bijvoorbeeld `pnpm release apis/rest/gesprekken 0.4.0`. Het script kopieert `next` naar `v0.4.0.yaml`, zet `info.version` en zet alle verwijzingen naar `next`-bestanden vast op benoemde versies. Verwijst `next` naar een patroon of schema dat zelf nog niet is uitgebracht, dan zegt het script welke je eerst moet uitbrengen. Met `--dry-run` zie je vooraf wat er gebeurt.
 - Een benoemde versie verwijst nooit naar een `next`-bestand.
 
 ### 5. Geimporteerde registers

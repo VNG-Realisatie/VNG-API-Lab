@@ -19,6 +19,7 @@
     "lint:aansluitprofielen": "redocly lint aansluitprofielen/*/*.arazzo.yaml",
     "test:aansluitprofielen": "node aansluitprofielen/run.mjs",
     "convert-xmi": "node scripts/xmi-to-json-schema.js",
+    "release": "node scripts/release.mjs",
     "adr:index": "node scripts/generate-adr-index.mjs",
     "rapport": "node aansluitprofielen/run.mjs || echo \"Aansluitprofielen: niet alle checks geslaagd, het rapport is wel geschreven.\"",
     "prep-docs": "pnpm convert-xmi && pnpm adr:index && node scripts/generate-portal-data.js && pnpm respec",

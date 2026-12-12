@@ -28,7 +28,7 @@ info:
 
 sourceDescriptions:
   - name: zaken
-    url: https://raw.githubusercontent.com/VNG-Realisatie/gemma-zaken/master/api-specificatie/zrc/current_version/openapi.yaml
+    url: https://raw.githubusercontent.com/VNG-Realisatie/gemma-zaken/ab62b315fc901a04b5806b47131757de3cf74ea7/api-specificatie/zrc/current_version/openapi.yaml
     type: openapi
 
 components:

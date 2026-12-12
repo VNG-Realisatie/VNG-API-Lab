@@ -45,13 +45,13 @@ info:
 
 sourceDescriptions:
   - name: zakenApi
-    url: https://raw.githubusercontent.com/VNG-Realisatie/gemma-zaken/master/docs/standaard/zaken/zrc/1.8.x/1.8.0/openapi.yaml
+    url: https://raw.githubusercontent.com/VNG-Realisatie/gemma-zaken/ab62b315fc901a04b5806b47131757de3cf74ea7/docs/standaard/zaken/zrc/1.8.x/1.8.0/openapi.yaml
     type: openapi
   - name: catalogiApi
-    url: https://raw.githubusercontent.com/VNG-Realisatie/gemma-zaken/master/docs/standaard/catalogi/ztc/1.4.x/1.4.0/openapi.yaml
+    url: https://raw.githubusercontent.com/VNG-Realisatie/gemma-zaken/ab62b315fc901a04b5806b47131757de3cf74ea7/docs/standaard/catalogi/ztc/1.4.x/1.4.0/openapi.yaml
     type: openapi
   - name: documentenApi
-    url: https://raw.githubusercontent.com/VNG-Realisatie/gemma-zaken/master/docs/standaard/documenten/drc/1.6.x/1.6.0/openapi.yaml
+    url: https://raw.githubusercontent.com/VNG-Realisatie/gemma-zaken/ab62b315fc901a04b5806b47131757de3cf74ea7/docs/standaard/documenten/drc/1.6.x/1.6.0/openapi.yaml
     type: openapi
 
 workflows:
