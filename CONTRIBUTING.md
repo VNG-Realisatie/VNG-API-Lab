@@ -37,9 +37,9 @@ Volgt uit een ADR een herbruikbaar stuk API-contract, dan landt dat als patroon 
 
 - het patroon opent met `# Implementeert: ADR-XXXX (…)`;
 - de ADR krijgt een korte `## Bouwblok`-sectie die naar het patroon wijst;
-- de tabel in [`architecture/adr/README.md`](architecture/adr/README.md) is de autoritatieve afbeelding tussen beide.
+- de ADR noemt het patroon in de kopregel `- **Bouwblok:** …`; de index `architecture/adr/INDEX.md` wordt daaruit gegenereerd.
 
-Een patroon zonder onderliggende ADR benoemt in één regel zijn herkomst, zodat "geen ADR" zichtbaar een keuze is en geen omissie.
+Een patroon zonder onderliggende ADR benoemt zijn herkomst in `patterns/<naam>/herkomst.md`, zodat "geen ADR" zichtbaar een keuze is en geen omissie.
 
 ### 3. Implementatie (Pull Request)
 
@@ -71,4 +71,4 @@ Een bijdrage is pas 'klaar' als:
 
 - [ ] Alle CI-checks groen zijn (versiebewaker, Spectral, build, aansluitprofielen).
 - [ ] Er, waar van toepassing, is verwezen naar een issue.
-- [ ] Nieuwe patronen zijn gedocumenteerd en staan in de index in `architecture/adr/README.md`.
+- [ ] Nieuwe patronen zijn gedocumenteerd: genoemd in een ADR (`- **Bouwblok:**`) of voorzien van `herkomst.md`.

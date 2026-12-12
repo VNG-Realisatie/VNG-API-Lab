@@ -3,6 +3,7 @@
 - **Status:** Voorgesteld
 - **Datum:** 2026-06-16
 - **Context:** Wie beheert de registers waar bronnen naartoe pushen ([ADR-0004](./0004-ingest-cloudevents-push.md))?
+- **Bouwblok:** [`apis/rest/discovery`](../../apis/rest/discovery/next.yaml) (verwijsindex)
 
 ## Context
 

@@ -12,7 +12,7 @@ Wanneer elke API op een andere manier zijn foutmeldingen teruggeeft of paginerin
 
 Een patroon beschrijft *hoe* iets herbruikbaar wordt opgelost; het bijbehorende **Architectural Decision Record (ADR)** beschrijft *waarom* die keuze is gemaakt en welke alternatieven zijn afgevallen. Patronen die uit een besluit volgen, openen daarom met een regel `# Implementeert: ADR-XXXX`, en het besluit verwijst terug naar het patroon.
 
-Het overzicht van beide staat in [`architecture/adr/README.md`](/?doc=architecture/adr/README.md): per besluit het bouwblok dat eruit volgt, en per patroon zonder besluit de herkomst ervan.
+Het overzicht van beide staat in [`architecture/adr/INDEX.md`](/?doc=architecture/adr/INDEX.md): per besluit het bouwblok dat eruit volgt, en per patroon zonder besluit de herkomst ervan.
 
 ## Relatie tot APIs en Schemas
 

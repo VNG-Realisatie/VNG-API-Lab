@@ -3,6 +3,7 @@
 - **Status:** Voorgesteld
 - **Datum:** 2026-06-16
 - **Context:** Uitwerking van [generieke-api-strategie.md](../generieke-api-strategie.md) voor de keten "burger logt in bij MijnOverheid".
+- **Bouwblok:** — (richtinggevend; werkt door in 0005 en 0007)
 
 ## Context
 

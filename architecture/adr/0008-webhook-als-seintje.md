@@ -3,6 +3,7 @@
 - **Status:** Voorgesteld
 - **Datum:** 2026-11-23
 - **Context:** Maykin (Open Inwoner) vroeg in het MijnGesprekken-overleg van 23 november om webhooks in plaats van een open SSE-verbinding.
+- **Bouwblok:** [`patterns/webhook`](../../patterns/webhook/next.yaml)
 
 ## Context
 

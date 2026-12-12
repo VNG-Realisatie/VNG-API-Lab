@@ -3,6 +3,7 @@
 - **Status:** Voorgesteld
 - **Datum:** 2026-06-16
 - **Context:** Uitwerking van het "Event endpoint" uit [generieke-api-strategie.md](../generieke-api-strategie.md).
+- **Bouwblok:** [`patterns/event-stream`](../../patterns/event-stream/next.yaml) (SSE-stroom), [`patterns/sync-feed`](../../patterns/sync-feed/next.yaml) (snapshot- en cursorbouwstenen)
 
 ## Context
 
