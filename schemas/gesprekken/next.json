@@ -158,7 +158,7 @@
           "type": "integer",
           "minimum": 1,
           "readOnly": true,
-          "description": "Positie van de bijdrage binnen het gesprek: 1 voor de eerste bijdrage, daarna steeds 1 hoger, zonder gaten. De registratie kent het toe bij het opslaan. Bepaalt de volgorde; `leveringsmoment` is voor weergave. Een geredigeerde bijdrage houdt haar nummer. Niet hetzelfde als `sequence` in een CloudEvent: dat is de positie in de hele stroom.\n",
+          "description": "Positie van de bijdrage binnen het gesprek: 1 voor de eerste bijdrage, daarna steeds 1 hoger, zonder gaten. De registratie kent het toe bij het opslaan. Bepaalt de volgorde; `leveringsmoment` is voor weergave. Een geredigeerde bijdrage houdt haar nummer. Altijd een JSON-getal, nooit een string, zodat het numeriek sorteert (2 voor 11). Niet hetzelfde als `sequence` in een CloudEvent: dat is de positie in de hele stroom.\n",
           "examples": [
             3
           ]
