@@ -30,7 +30,7 @@ description: |
   **Formaat.** Elk SSE-bericht heeft drie velden:
 
   ```
-  id: 18424
+  id: 00000000000000018424
   event: nl.vng.gesprekken.gespreksbijdrage.aangemaakt
   data: {"specversion":"1.0","id":"7f3c…","type":"nl.vng.gesprekken.gespreksbijdrage.aangemaakt",…}
   ```
@@ -163,7 +163,7 @@ parameters:
       Opaak: bewaren en meegeven, niet interpreteren.
     schema:
       type: string
-    example: "18423"
+    example: "00000000000000018423"
 
 headers:
   FeedCursor:
@@ -175,7 +175,7 @@ headers:
       `feedCursor` in `patterns/sync-feed`.
     schema:
       type: string
-    example: "18423"
+    example: "00000000000000018423"
 
 responses:
   CursorVerlopen:
@@ -235,8 +235,15 @@ schemas:
             example: "2026-03-11T10:05:00Z"
           sequence:
             type: string
-            description: Positie in de stroom, gelijk aan het SSE-`id`. Bruikbaar als `Last-Event-ID`.
-            example: "18424"
+            pattern: '^[0-9]{20}$'
+            description: >
+              Positie in de stroom, gelijk aan het SSE-`id`. Bruikbaar als
+              `Last-Event-ID`. Altijd 20 cijfers met voorloopnullen, zodat
+              lexicografisch en numeriek vergelijken hetzelfde geven
+              (CloudEvents vergelijkt `sequence` als string: `"9"` zou anders
+              na `"18424"` komen). Een client mag twee waarden vergelijken om
+              te ontdubbelen; verder is het een opake cursor.
+            example: "00000000000000018424"
           datacontenttype:
             type: string
             example: application/json
@@ -283,4 +290,4 @@ schemas:
           stroom.
         items:
           type: string
-        example: ["18401", "18424"]
+        example: ["00000000000000018401", "00000000000000018424"]

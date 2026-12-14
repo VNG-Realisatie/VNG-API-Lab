@@ -204,7 +204,7 @@ schemas:
       sequence:
         type: string
         description: Hoogste cursor in dit seintje.
-        example: "18424"
+        example: "00000000000000018424"
       aantal:
         type: integer
         minimum: 1

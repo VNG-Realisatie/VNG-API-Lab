@@ -36,7 +36,7 @@
           "type": "string"
         },
         "sequence": {
-          "description": "Positie van de gebeurtenis in de stroom of feed van de bron, oplopend. In patterns/event-stream gelijk aan het SSE-id en bruikbaar als Last-Event-ID.",
+          "description": "Positie van de gebeurtenis in de stroom of feed van de bron, oplopend. In patterns/event-stream gelijk aan het SSE-id, bruikbaar als Last-Event-ID, en altijd 20 cijfers met voorloopnullen, zodat lexicografisch vergelijken (zoals CloudEvents voorschrijft) numeriek klopt.",
           "type": [
             "string",
             "null"
@@ -94,7 +94,7 @@
           "subject": "https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f",
           "id": "0b7e1c52-6f0e-4d8a-9c1b-2f3e4d5a6b7c",
           "time": "2026-03-11T10:45:00Z",
-          "sequence": "18431",
+          "sequence": "00000000000000018431",
           "datacontenttype": "application/json",
           "data": {
             "uuid": "095be615-a8ad-4c33-8e9c-c7612fbf6c9f",
