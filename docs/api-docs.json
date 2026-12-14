@@ -10,5 +10,8 @@
   ],
   "apis/rest/producten": [
     { "title": "Service beschrijving", "doc": "services/mijnproducten.md" }
+  ],
+  "apis/rest/formulieren": [
+    { "title": "Service beschrijving", "doc": "services/formulieren.md" }
   ]
 }

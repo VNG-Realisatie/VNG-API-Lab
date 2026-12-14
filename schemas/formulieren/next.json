@@ -1,0 +1,434 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Formulieren",
+  "description": "Eerste opzet van een formulierenstandaard, in drie losse lagen. (1) Het gegevensschema: een gewoon JSON Schema 2020-12 dat zegt welke gegevens een formulier oplevert en wanneer die geldig zijn. Dit is dezelfde rol die JSON Schema elders in het lab heeft: het dataschema van een CloudEvent, een getypeerde transactie in patterns/json-commit, het aanvraagGegevensSchema van Open VTB. (2) Weergaven: hoe je die gegevens aan een mens vraagt (stappen, volgorde, labels, tonen/verbergen). Een weergave verwijst alleen met JSON Pointers naar de gegevens en voegt geen validatie toe. (3) De inzending: de antwoorden van een persoon, gevalideerd tegen het gegevensschema. Bouwstenen voor veelgebruikte gegevens staan onder $defs.",
+  "type": "object",
+  "$defs": {
+    "Formulierdefinitie": {
+      "type": "object",
+      "description": "Een gepubliceerd formulier: één gegevensschema plus nul of meer weergaven. De combinatie canonicalUrl + versie is uniek en verandert niet meer na publicatie; een wijziging is een nieuwe versie.",
+      "required": [
+        "canonicalUrl",
+        "versie",
+        "titel",
+        "status",
+        "gegevensschema"
+      ],
+      "properties": {
+        "canonicalUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Vaste, versie-onafhankelijke URL van het formulier bij de uitgever. Andere systemen (een taak, een zaaktype, een producttype) verwijzen hiernaar.",
+          "examples": [
+            "https://formulieren.gemeente.nl/formulieren/subsidie-geluidsisolatie"
+          ]
+        },
+        "versie": {
+          "type": "string",
+          "description": "Versie van deze definitie. Een inzending legt vast tegen welke versie ze is ingevuld.",
+          "examples": [
+            "2026.2"
+          ]
+        },
+        "titel": {
+          "$ref": "#/$defs/MeertaligeTekst"
+        },
+        "toelichting": {
+          "$ref": "#/$defs/MeertaligeTekst"
+        },
+        "status": {
+          "type": "string",
+          "description": "concept: nog niet te gebruiken; actief: nieuwe inzendingen mogelijk; ingetrokken: geen nieuwe inzendingen, bestaande blijven geldig.",
+          "x-extensible-enum": [
+            "concept",
+            "actief",
+            "ingetrokken"
+          ]
+        },
+        "uitgever": {
+          "type": "string",
+          "description": "Wie het formulier beheert, bijvoorbeeld een OIN of een naam.",
+          "examples": [
+            "Gemeente Demodam"
+          ]
+        },
+        "gegevensschema": {
+          "$ref": "#/$defs/Gegevensschema"
+        },
+        "weergaven": {
+          "type": "array",
+          "description": "Manieren om het gegevensschema aan een mens te vragen. Leeg of afwezig: een renderer bouwt een standaardformulier uit het gegevensschema (eigenschappen in volgorde, title als label). Meer dan één weergave kan, bijvoorbeeld een korte voor de inwoner en een uitgebreide voor de KCC-medewerker, of een Form.io-weergave naast de VNG-weergave in een overgangsperiode.",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Weergave"
+              },
+              {
+                "$ref": "#/$defs/ExterneWeergave"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "Gegevensschema": {
+      "type": "object",
+      "description": "Een JSON Schema 2020-12 dat de antwoorden beschrijft en valideert: het contract met de afnemer (zaaksysteem, register, verwerkingsproces). Regels voor de gegevens staan hier en nergens anders: verplicht, formaat, keuzelijsten, en voorwaardelijk verplicht via if/then. title en description zeggen wat een gegeven betekent, niet hoe het gevraagd wordt. Twee vormen: het schema zelf (het hoogste niveau is een object), of alleen een $ref naar een schema dat al ergens gepubliceerd is, zoals het aanvraagGegevensSchema van een Open VTB-verzoektype, het schema van een objecttype of een schema in dit lab. Bouwstenen uit dit bestand worden met een absolute $ref gebruikt.",
+      "anyOf": [
+        {
+          "required": [
+            "$schema",
+            "type",
+            "properties"
+          ],
+          "properties": {
+            "$schema": {
+              "const": "https://json-schema.org/draft/2020-12/schema"
+            },
+            "type": {
+              "const": "object"
+            },
+            "properties": {
+              "type": "object"
+            }
+          }
+        },
+        {
+          "required": [
+            "$ref"
+          ],
+          "properties": {
+            "$ref": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        }
+      ]
+    },
+    "Weergave": {
+      "type": "object",
+      "description": "De VNG-weergave: hoe een formulier eruitziet en zich gedraagt, los van de gegevens. Elk invoerelement verwijst met een JSON Pointer naar een plek in de antwoorden. Een weergave voegt geen validatie toe; wat verplicht is staat in het gegevensschema. Opmaak en componentkeuze volgen NL Design System en horen niet in de weergave.",
+      "required": [
+        "stappen"
+      ],
+      "properties": {
+        "dialect": {
+          "const": "https://vng-api-lab.netlify.app/schemas/formulieren/next.json#/$defs/Weergave",
+          "description": "Mag weggelaten worden; aanwezig maakt het onderscheid met een ExterneWeergave expliciet."
+        },
+        "naam": {
+          "type": "string",
+          "description": "Korte naam om weergaven uit elkaar te houden.",
+          "examples": [
+            "inwoner",
+            "kcc"
+          ]
+        },
+        "stappen": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Pagina's of stappen, in volgorde. Een formulier op één pagina heeft één stap.",
+          "items": {
+            "$ref": "#/$defs/Stap"
+          }
+        }
+      }
+    },
+    "Stap": {
+      "type": "object",
+      "required": [
+        "titel",
+        "elementen"
+      ],
+      "properties": {
+        "titel": {
+          "$ref": "#/$defs/MeertaligeTekst"
+        },
+        "toelichting": {
+          "$ref": "#/$defs/MeertaligeTekst"
+        },
+        "tonenAls": {
+          "$ref": "#/$defs/Voorwaarde"
+        },
+        "elementen": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Element"
+          }
+        }
+      }
+    },
+    "Element": {
+      "description": "Een vraag (verwijst naar een gegeven) of een stuk tekst.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Vraag"
+        },
+        {
+          "$ref": "#/$defs/Tekst"
+        }
+      ]
+    },
+    "Vraag": {
+      "type": "object",
+      "description": "Vraagt één gegeven uit de antwoorden. Het soort invoer (tekstveld, keuzerondjes, datum, bestand) volgt uit het gegevensschema; invoer is alleen een hint.",
+      "required": [
+        "gegeven"
+      ],
+      "properties": {
+        "gegeven": {
+          "$ref": "#/$defs/Pointer",
+          "description": "JSON Pointer (RFC 6901) naar het gegeven in de antwoorden, bijvoorbeeld /woning/bouwjaar. Binnen de elementen van een herhaalde vraag is de pointer relatief aan één item."
+        },
+        "label": {
+          "$ref": "#/$defs/MeertaligeTekst",
+          "description": "Vraagtekst. Afwezig: de title uit het gegevensschema."
+        },
+        "hulptekst": {
+          "$ref": "#/$defs/MeertaligeTekst"
+        },
+        "invoer": {
+          "type": "string",
+          "description": "Hint voor de renderer als het gegevensschema meer dan één invoer toelaat. Onbekende waarde: negeren.",
+          "x-extensible-enum": [
+            "tekstvak",
+            "meerdere-regels",
+            "keuzerondjes",
+            "keuzelijst",
+            "vinkjes",
+            "datum",
+            "bestand"
+          ]
+        },
+        "keuzeLabels": {
+          "type": "object",
+          "description": "Labels voor de waarden van een enum in het gegevensschema, per waarde. Zo blijft de opgeslagen waarde stabiel (huurder) en het label vertaalbaar (Ik huur de woning).",
+          "additionalProperties": {
+            "$ref": "#/$defs/MeertaligeTekst"
+          }
+        },
+        "tonenAls": {
+          "$ref": "#/$defs/Voorwaarde"
+        },
+        "elementen": {
+          "type": "array",
+          "description": "Voor een gegeven dat een object of een lijst van objecten is: de vragen binnen één item, met pointers relatief aan dat item.",
+          "items": {
+            "$ref": "#/$defs/Element"
+          }
+        }
+      }
+    },
+    "Tekst": {
+      "type": "object",
+      "description": "Uitleg tussen de vragen. Levert geen gegevens op.",
+      "required": [
+        "tekst"
+      ],
+      "properties": {
+        "tekst": {
+          "$ref": "#/$defs/MeertaligeTekst"
+        },
+        "tonenAls": {
+          "$ref": "#/$defs/Voorwaarde"
+        }
+      }
+    },
+    "Voorwaarde": {
+      "type": "object",
+      "description": "Toon een element of stap alleen als het gegeven op `gegeven` geldig is tegen `schema`. Er is dus geen eigen expressietaal: de voorwaarde is een stukje JSON Schema (zoals de rules van JSON Forms). Verborgen gegevens worden niet ingediend. Let op: of een gegeven verplicht is als het zichtbaar is, staat in het gegevensschema (if/then), niet hier.",
+      "required": [
+        "gegeven",
+        "schema"
+      ],
+      "properties": {
+        "gegeven": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "schema": {
+          "type": "object",
+          "description": "JSON Schema waartegen de huidige waarde wordt getest.",
+          "examples": [
+            {
+              "const": "huurder"
+            }
+          ]
+        }
+      }
+    },
+    "ExterneWeergave": {
+      "type": "object",
+      "description": "Een weergave in een ander formaat, bijvoorbeeld de Form.io-definitie die Open Formulieren of NL Portal al heeft. Bedoeld voor de overgang: het gegevensschema blijft de bron voor wat geldig is, de externe weergave moet dezelfde gegevens opleveren.",
+      "required": [
+        "dialect",
+        "inhoud"
+      ],
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "format": "uri",
+          "description": "Identificatie van het formaat.",
+          "examples": [
+            "https://form.io"
+          ]
+        },
+        "naam": {
+          "type": "string"
+        },
+        "inhoud": {
+          "type": "object",
+          "description": "De weergave in dat formaat, ongewijzigd."
+        }
+      }
+    },
+    "Inzending": {
+      "type": "object",
+      "description": "De antwoorden van één persoon op één versie van een formulier. Zolang de status concept is, mogen de antwoorden onvolledig zijn. Bij indienen moeten ze geldig zijn tegen het gegevensschema van die versie.",
+      "required": [
+        "uuid",
+        "formulier",
+        "status",
+        "antwoorden"
+      ],
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "formulier": {
+          "$ref": "#/$defs/FormulierVerwijzing"
+        },
+        "status": {
+          "type": "string",
+          "description": "concept: wordt nog ingevuld; ingediend: definitief, niet meer te wijzigen via deze API.",
+          "x-extensible-enum": [
+            "concept",
+            "ingediend"
+          ]
+        },
+        "antwoorden": {
+          "type": "object",
+          "description": "De gegevens zelf, in de vorm die het gegevensschema voorschrijft."
+        },
+        "context": {
+          "type": "object",
+          "description": "Waar deze inzending bij hoort, met dezelfde URN als de zaak in MijnZaken of de context van een taak in MijnTaken.",
+          "required": [
+            "urn"
+          ],
+          "properties": {
+            "urn": {
+              "type": "string",
+              "pattern": "^urn:",
+              "examples": [
+                "urn:nl:gemeenten:zaak:11234899818"
+              ]
+            }
+          }
+        },
+        "taak": {
+          "type": "string",
+          "format": "uri",
+          "description": "De taak in MijnTaken die met deze inzending wordt uitgevoerd, als die er is. De formulierendienst meldt de afronding aan de takenprovider (buiten dit contract)."
+        },
+        "resultaat": {
+          "type": "object",
+          "description": "Na verwerking: waar de inzending is terechtgekomen (meestal een zaak of verzoek). Het portaal toont dit als link.",
+          "properties": {
+            "urn": {
+              "type": "string",
+              "pattern": "^urn:"
+            },
+            "canonicalUrl": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "aangemaakt": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "gewijzigd": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "ingediend": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "readOnly": true
+        }
+      }
+    },
+    "FormulierVerwijzing": {
+      "type": "object",
+      "description": "Welk formulier, in welke versie.",
+      "required": [
+        "canonicalUrl",
+        "versie"
+      ],
+      "properties": {
+        "canonicalUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "versie": {
+          "type": "string"
+        }
+      }
+    },
+    "MeertaligeTekst": {
+      "type": "object",
+      "description": "Tekst in één of meer talen, met BCP 47-taalcodes als sleutels. Nederlands is verplicht. Zelfde vorm als titel en toelichting in MijnTaken.",
+      "required": [
+        "nl"
+      ],
+      "properties": {
+        "nl": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "Pointer": {
+      "type": "string",
+      "description": "JSON Pointer (RFC 6901) in de antwoorden.",
+      "pattern": "^(/[^/]+)*$",
+      "examples": [
+        "/woonsituatie",
+        "/woning/bouwjaar"
+      ]
+    },
+    "Bijlage": {
+      "type": "string",
+      "format": "uri",
+      "description": "Bouwsteen: een bestand dat de inwoner meestuurt, als URL van een (enkelvoudig) informatieobject in een Documenten API. Het formulier uploadt zelf niets; de client maakt het document eerst aan (zie patterns/file-upload). Zelfde vorm als bijlagen in MijnGesprekken.",
+      "examples": [
+        "https://documenten.gemeente.nl/api/v1/enkelvoudiginformatieobjecten/1b7c5d9e-3f4a-4c2b-9e8d-7a6b5c4d3e2f"
+      ]
+    },
+    "Contactgegevens": {
+      "type": "object",
+      "description": "Bouwsteen: hoe de organisatie de inwoner kan bereiken over deze inzending.",
+      "properties": {
+        "telefoonnummer": {
+          "type": "string",
+          "pattern": "^\\+?[0-9 ()-]{6,20}$"
+        },
+        "emailadres": {
+          "type": "string",
+          "format": "email"
+        }
+      }
+    }
+  }
+}

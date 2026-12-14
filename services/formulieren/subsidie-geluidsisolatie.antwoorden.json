@@ -1,0 +1,18 @@
+{
+  "woonsituatie": "huurder",
+  "toestemmingVerhuurder": "https://documenten.gemeente.nl/api/v1/enkelvoudiginformatieobjecten/1b7c5d9e-3f4a-4c2b-9e8d-7a6b5c4d3e2f",
+  "bouwjaar": 1968,
+  "gevels": [
+    {
+      "ligging": "noord",
+      "aantalRamen": 4
+    },
+    {
+      "ligging": "oost",
+      "aantalRamen": 2
+    }
+  ],
+  "contact": {
+    "emailadres": "j.jansen@example.nl"
+  }
+}
