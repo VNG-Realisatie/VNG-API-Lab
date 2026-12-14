@@ -15,6 +15,8 @@ Per MijnService zijn er meerdere profielen: één per soort bron. Ze testen deze
 | MijnZaken en backoffice | [`zgw/zaken.arazzo.yaml`](zgw/zaken.arazzo.yaml) | Consumerprofiel (beschrijvend, nog geen doel): calls van MijnZaken en een backoffice op Zaken 1.8, Catalogi 1.4 en Documenten 1.6. Opgesteld door Paul Jansen |
 | MijnTaken | [`mijntaken/mijntaken-next.arazzo.yaml`](mijntaken/mijntaken-next.arazzo.yaml) | Provider die de MijnTaken API (`apis/rest/taken/next.yaml`) aanbiedt |
 | MijnTaken | [`mijntaken/openvtb.arazzo.yaml`](mijntaken/openvtb.arazzo.yaml) | Takenregister met de Open VTB Taken API (0.2.0, `apis/rest/openvtb-taken/v0.2.0.yaml`) |
+| MijnBerichten | [`mijnberichten/mijnberichten-next.arazzo.yaml`](mijnberichten/mijnberichten-next.arazzo.yaml) | Bron die de MijnBerichten API (`apis/rest/berichten/next.yaml`) aanbiedt |
+| MijnBerichten | [`mijnberichten/openvtb.arazzo.yaml`](mijnberichten/openvtb.arazzo.yaml) | Berichtenregister met de Open VTB Berichten API (0.2.0, `apis/rest/openvtb-berichten/v0.2.0.yaml`) |
 | MijnTaken | [`mijntaken/objecten.arazzo.yaml`](mijntaken/objecten.arazzo.yaml) | Objecten API (Open Object 2.8, `apis/rest/openobject-objecten/v2.8.0.yaml`) met taken als objecten, zoals Open Inwoner en GZAC ze gebruiken |
 
 ## Waarom niet alleen Schemathesis
@@ -33,7 +35,9 @@ Respect controleert bij elke stap ook statuscode, content-type en schema tegen d
 
 Elk profiel heeft dezelfde basis (hieronder voor MijnZaken). MijnTaken heeft dezelfde set voor
 taken, plus `taken-bij-zaak`: de URN van een zaak uit MijnZaken is het filter voor
-`GET /taken?context=`, en de taken moeten naar die zaak verwijzen.
+`GET /taken?context=`, en de taken moeten naar die zaak verwijzen. MijnBerichten heeft
+`berichten-bij-zaak` op dezelfde manier, plus `nieuwe-berichten` (filter `geopend=false`),
+`bericht-openen` (geopend markeren is idempotent) en `burger-a-markeert-bericht-van-burger-b`.
 
 | Workflow | Wat het test |
 |---|---|
@@ -126,7 +130,7 @@ voor een eigen bekende fout. Een eigen `doelen.yaml` kan met `--doelen pad/naar/
 Eén workflow los draaien kan met Respect zelf:
 `pnpm exec redocly respect <profiel> -w overzicht-naar-detail ...`.
 
-## Resultaten (26 oktober 2026)
+## Resultaten (26 oktober 2026, MijnBerichten 14 december 2026)
 
 Tegen de referentieservers, uit [`results/rapport.md`](results/rapport.md):
 
@@ -138,6 +142,8 @@ Tegen de referentieservers, uit [`results/rapport.md`](results/rapport.md):
 | zgw-applicatie | `zgw-referentie-server.js`, `AUTORISATIE=applicatie` (zoals ZGW 1.x nu werkt) | 3 van 5 (2 bekend) | 3 van 5 (2 bekend) |
 | openvtb-burger | [`openvtb-referentie-server.js`](mijntaken/openvtb-referentie-server.js), `AUTORISATIE=burger` | 6 van 6 | 0 van 6 (6 bekend) |
 | objecten-burger | [`objecten-referentie-server.js`](mijntaken/objecten-referentie-server.js), `AUTORISATIE=burger` | 6 van 6 | 0 van 6 (6 bekend) |
+| mijnberichten-next | `referentie-server.js` (serveert ook berichten) | 9 van 9 | 9 van 9 |
+| openvtb-berichten-burger | [`openvtb-referentie-server.js`](mijnberichten/openvtb-referentie-server.js), `AUTORISATIE=burger` | 8 van 8 | 5 van 8 (3 bekend) |
 
 De bekende fouten: bij zgw-applicatie falen beide autorisatieworkflows (een applicatietoken
 ziet alle zaken), bij openvtb en objecten faalt strikt op de specs zelf (zie hieronder).

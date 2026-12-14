@@ -39,6 +39,18 @@ doelen:
       tokenA: token-a
       tokenB: token-b
 
+  - id: mijnberichten-next
+    profiel: aansluitprofielen/mijnberichten/mijnberichten-next.arazzo.yaml
+    start:
+      commando: node aansluitprofielen/referentie-server.js
+      poort: 4020
+    servers:
+      mijnberichten: http://127.0.0.1:4020
+      mijnzaken: http://127.0.0.1:4020
+    inputs:
+      tokenA: token-a
+      tokenB: token-b
+
   - id: zgw-burger
     profiel: aansluitprofielen/mijnzaken/zgw.arazzo.yaml
     start:
@@ -115,3 +127,30 @@ doelen:
       STATUS_CODE_CHECK: warn
     bekende_fouten:
       "strikt/*": De Objecten-spec documenteert geen 403/404 en is niet valide voor Ajv (nullable zonder type)
+
+  # Zelfde situatie als openvtb-burger: de Berichten-spec documenteert alleen 200. Anders dan
+  # bij Taken is de spec wel valide voor Ajv, dus strikt slaagt op de gewone flows.
+  # `nu` is vast, zodat de run herhaalbaar is; het testbericht dat nog niet gepubliceerd is,
+  # staat in 2099.
+  - id: openvtb-berichten-burger
+    profiel: aansluitprofielen/mijnberichten/openvtb.arazzo.yaml
+    start:
+      commando: node aansluitprofielen/mijnberichten/openvtb-referentie-server.js
+      poort: 4025
+      env:
+        AUTORISATIE: burger
+    servers:
+      berichten: http://127.0.0.1:4025
+    inputs:
+      tokenA: token-a
+      burgerA: urn:nld:brp:bsn:111222333
+      zaakA: urn:nld:gemeentevoorbeeld:zaak:zaaknummer:ZAAK-2024-0001
+      tokenB: token-b
+      burgerB: urn:nld:brp:bsn:999993653
+      nu: "2026-12-14T12:00:00Z"
+    gedrag_severity:
+      STATUS_CODE_CHECK: warn
+    bekende_fouten:
+      "strikt/zonder-token": De Open VTB Berichten-spec documenteert geen 401
+      "strikt/onbekend-bericht": De Open VTB Berichten-spec documenteert geen 404
+      "strikt/burger-a-haalt-bericht-van-burger-b": De Open VTB Berichten-spec documenteert geen 403/404

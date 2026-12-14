@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/VNG-Realisatie/vng-api-lab/main/schemas/berichten/next.json",
+  "title": "Berichten",
+  "description": "De stand van een bericht van de overheid aan een inwoner of ondernemer, los van een API. Gebruikt door de MijnBerichten API (apis/rest/berichten/next.yaml) en door registers die berichten als resources bijhouden. Volgt het informatiemodel SIM MijnBerichten van de werkgroep MijnServices (https://vng-realisatie.github.io/MijnBerichten-Respec/). Identificatie (uuid, urn) en weergavegegevens van bijlagen voegt de API toe. De definities staan open (additionalProperties: true): een API of register mag velden toevoegen, zoals de MijnBerichten API dat doet met uuid, urn en weergavegegevens.",
+  "$defs": {
+    "Bericht": {
+      "type": "object",
+      "description": "Informatie aan een inwoner of bedrijf, met mogelijke bijlagen, zoals een besluit of informatieblad (BERICHT).",
+      "required": [
+        "onderwerp",
+        "tekst",
+        "afzender",
+        "publicatiedatum",
+        "contexten",
+        "bijlagen"
+      ],
+      "properties": {
+        "onderwerp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Korte aanduiding van het onderwerp (Onderwerp).",
+          "examples": [
+            "Besluit op uw aanvraag subsidie"
+          ]
+        },
+        "tekst": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "De inhoudelijke tekst (Berichttekst). Basis-Markdown is toegestaan; URL's worden als klikbare links getoond. De Berichtenbox van MijnOverheid kent alleen regeleinden."
+        },
+        "afzender": {
+          "type": "string",
+          "description": "Naam van de organisatie die het bericht stuurt, zoals de ontvanger die herkent. In het informatiemodel volgt de afzender uit de actor die verantwoordelijk is voor het berichttype.",
+          "examples": [
+            "Gemeente Voorbeeld"
+          ]
+        },
+        "publicatiedatum": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Moment vanaf wanneer het bericht zichtbaar is voor de ontvanger (Publicatiemoment). Geldt voor de MijnOmgeving en de Berichtenbox van MijnOverheid."
+        },
+        "geopendOp": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "Moment waarop de ontvanger het bericht voor het eerst opende in de MijnOmgeving (Openingsmoment). null zolang het niet geopend is. Los van de Berichtenbox van MijnOverheid."
+        },
+        "handelingsperspectief": {
+          "type": "string",
+          "description": "Wat de ontvanger naar aanleiding van het bericht wordt geacht te doen, uit het berichttype (Handelingsperspectief). Open lijst: onbekende waarden zijn toegestaan.",
+          "examples": [
+            "betalen",
+            "incasso",
+            "informatie_geven",
+            "informatie_krijgen",
+            "reactie_ontvangen",
+            "uitnodiging_voor_afspraak",
+            "vernieuwing_nodig"
+          ]
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Moment waarop de gevraagde handeling uiterlijk moet zijn afgerond (Eindmoment handelingstermijn). Zelfde betekenis en codering als deadline in MijnTaken: inclusieve bovengrens; alleen een dag bekend, dan 23:59:59 lokale tijd."
+        },
+        "referentie": {
+          "type": "string",
+          "maxLength": 25,
+          "description": "Kenmerk van de afzender (Referentie), bijvoorbeeld om te noemen bij contact.",
+          "examples": [
+            "SUB-2026-0042"
+          ]
+        },
+        "contexten": {
+          "type": "array",
+          "description": "Zaken, taken, producten of plannen waar het bericht over gaat (BERICHTREFERENTIE). Mag leeg zijn.",
+          "items": {
+            "$ref": "../context/next.json#/$defs/Context"
+          }
+        },
+        "bijlagen": {
+          "type": "array",
+          "description": "Documenten bij het bericht (BERICHTBIJLAGE). De Berichtenbox van MijnOverheid ondersteunt maar één bijlage, en alleen PDF.",
+          "items": {
+            "$ref": "#/$defs/Bijlage"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "Bijlage": {
+      "type": "object",
+      "description": "Een bijlage verwijst naar een enkelvoudig informatieobject dat elders wordt beheerd, net als een bijlage bij een gespreksbijdrage in MijnGesprekken.",
+      "required": [
+        "enkelvoudigInformatieobject"
+      ],
+      "properties": {
+        "enkelvoudigInformatieobject": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL van het enkelvoudig informatieobject (Documenten API).",
+          "examples": [
+            "https://documenten.example.com/api/v1/enkelvoudiginformatieobjecten/c1a0e2b4-1111-4a1a-8a1a-000000000005"
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

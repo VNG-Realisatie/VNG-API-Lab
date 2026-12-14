@@ -1,0 +1,481 @@
+openapi: 3.1.0
+info:
+  title: MijnBerichten
+  description: |
+    De **MijnBerichten API** standaardiseert hoe een MijnOmgeving berichten van de overheid aan een
+    inwoner of ondernemer toont: een overzicht van ontvangen berichten, welke nieuw zijn, en de inhoud
+    met bijlagen. Dit werkt zoals de Berichtenbox van MijnOverheid.
+
+    De API volgt hetzelfde skelet als MijnZaken en MijnTaken: `GET /berichten` met filters en
+    paginering voor het overzicht, `GET /berichten/{uuid}` voor het detail. Daarnaast is er één
+    schrijfactie: het bericht als geopend markeren.
+
+    De inhoud volgt het conceptuele informatiemodel
+    [SIM MijnBerichten](https://vng-realisatie.github.io/MijnBerichten-Respec/) en de use cases
+    UC-BRH-01 tot en met 03 van de werkgroep MijnServices.
+
+    ## Gedeelde schema's
+
+    De stand van een bericht staat los van deze API in
+    [`schemas/berichten/next.json`](../../../schemas/berichten/next.json), zodat registers en
+    events dezelfde definitie gebruiken. De verwijzing naar een zaak, taak of product komt uit
+    [`schemas/context/next.json`](../../../schemas/context/next.json), de weergavegegevens van een
+    bijlage uit [`patterns/weergavegegevens`](../../../patterns/weergavegegevens/next.yaml), net als
+    bij MijnGesprekken. Deze API voegt alleen `uuid`, `urn` en een downloadlink toe.
+
+    ## De burger komt uit het token
+
+    De API kent geen `ontvanger`-, `klantId`- of BSN-parameter. De bron leidt de ontvanger af uit
+    het toegangstoken (zie [`patterns/federated-auth`](../../../patterns/federated-auth/next.yaml))
+    en geeft alleen berichten aan die ontvanger terug. Een bericht van iemand anders opvragen met
+    een geldig eigen token geeft `403`.
+
+    ## Berichten bij een zaak, taak of product
+
+    Een bericht verwijst met `contexten[].urn` naar de zaak, de taak, het product of het plan waar
+    het over gaat. Dit is dezelfde URN als `urn` op de zaak in MijnZaken en `context.urn` in
+    MijnTaken. Een portaal haalt de berichten bij een zaak op met
+    `GET /berichten?context={urn van de zaak}`.
+
+    Moet de ontvanger iets doen (betalen, informatie aanleveren), dan gebeurt dat via MijnTaken.
+    Reageren op een bericht loopt via MijnGesprekken. Behalve geopend markeren is MijnBerichten
+    alleen lezen.
+
+    ## Alleen gepubliceerde berichten
+
+    Een bericht met een `publicatiedatum` in de toekomst bestaat voor de ontvanger nog niet: de
+    bron geeft het niet terug in het overzicht en geeft `404` op het detail.
+
+    ## Nieuwe berichten tellen
+
+    Het aantal ongeopende berichten is `count` uit `GET /berichten?geopend=false&pageSize=1`.
+    Daarvoor is geen apart endpoint.
+
+    ## Data, geen presentatie
+
+    De API levert data; het portaal formatteert. Datums zijn ISO 8601, bestandsgroottes zijn
+    bytes.
+
+    ## Conformance
+
+    Het gedrag (overzicht en detail kloppen met elkaar, autorisatie per ontvanger, geopend
+    markeren) wordt getest met het aansluitprofiel
+    [`aansluitprofielen/mijnberichten/mijnberichten-next.arazzo.yaml`](../../../aansluitprofielen/mijnberichten/mijnberichten-next.arazzo.yaml).
+  version: next
+  contact:
+    name: VNG Realisatie
+    url: https://github.com/VNG-Realisatie/vng-api-lab
+    email: standaarden.ondersteuning@vng.nl
+  license:
+    name: EUPL-1.2
+    url: https://opensource.org/licenses/EUPL-1.2
+
+servers:
+  - url: https://api.example.nl/v1
+    description: Productie
+
+tags:
+  - name: Berichten
+    description: |
+      Raadpleeg berichten via `GET /berichten` en `GET /berichten/{uuid}`, en markeer een bericht
+      als geopend. Opstellen en versturen van berichten valt buiten dit contract.
+
+security:
+  - FederatedOAuth2: [berichten:lezen]
+
+paths:
+  /berichten:
+    get:
+      operationId: listBerichten
+      summary: Berichten aan de ingelogde burger
+      description: |
+        Geeft een gepagineerde lijst van gepubliceerde berichten aan de burger uit het token.
+        Nieuwste publicatiedatum eerst. Elk bericht is compleet, met tekst en bijlagen: de
+        bijlagen dragen hun weergavegegevens zelf, dus het portaal hoeft niets na te halen.
+
+        Voorbeelden:
+
+        | Scherm | Aanroep |
+        |---|---|
+        | MijnBerichten | `GET /berichten` |
+        | Teller nieuwe berichten | `GET /berichten?geopend=false&pageSize=1` (lees `count`) |
+        | Zaak-detailscherm | `GET /berichten?context=urn:nl:gemeenten:zaak:11234899818` |
+
+        In de querystring staan alleen filters, nooit gegevens die de burger identificeren; die
+        komen uit het token.
+      tags:
+        - Berichten
+      parameters:
+        - name: context
+          in: query
+          description: Alleen berichten die naar deze context (zaak, taak, product of plan) verwijzen, als URN.
+          schema:
+            type: string
+            pattern: "^urn:"
+          example: "urn:nl:gemeenten:zaak:11234899818"
+        - name: geopend
+          in: query
+          description: "`false`: alleen berichten die de burger nog niet heeft geopend. `true`: alleen geopende."
+          schema:
+            type: boolean
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/pageSize"
+      responses:
+        "200":
+          description: Succesvol
+          headers:
+            API-Version:
+              $ref: "#/components/headers/API-Version"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BerichtLijst"
+              example:
+                count: 3
+                next: null
+                previous: null
+                results:
+                  - uuid: "b1e2c3d4-0001-4a1a-8a1a-000000000001"
+                    urn: "urn:nl:gemeenten:bericht:b1e2c3d4-0001-4a1a-8a1a-000000000001"
+                    onderwerp: "Besluit op uw aanvraag subsidie"
+                    tekst: "Wij hebben uw aanvraag beoordeeld. U krijgt de subsidie. In de bijlage leest u het besluit."
+                    afzender: "Gemeente Voorbeeld"
+                    publicatiedatum: "2026-12-10T09:00:00+01:00"
+                    geopendOp: null
+                    handelingsperspectief: "informatie_krijgen"
+                    referentie: "SUB-2026-0042"
+                    contexten:
+                      - urn: "urn:nl:gemeenten:zaak:11234899818"
+                        canonicalUrl: "https://portaal.gemeente.nl/zaken/11234899818"
+                    bijlagen:
+                      - enkelvoudigInformatieobject: "https://documenten.example.com/api/v1/enkelvoudiginformatieobjecten/c1a0e2b4-1111-4a1a-8a1a-000000000005"
+                        titel: "Besluit subsidie"
+                        bestandsnaam: "besluit-subsidie.pdf"
+                        contentType: "application/pdf"
+                        bestandsomvang: 235520
+                        downloadUrl: "https://api.example.nl/v1/documenten/c1a0e2b4-1111-4a1a-8a1a-000000000005/download"
+                  - uuid: "b1e2c3d4-0004-4a1a-8a1a-000000000004"
+                    urn: "urn:nl:gemeenten:bericht:b1e2c3d4-0004-4a1a-8a1a-000000000004"
+                    onderwerp: "Stuur ons uw offerte"
+                    tekst: "Wilt u de offerte voor de woningverbetering uploaden? Dat kan via de taak in MijnTaken."
+                    afzender: "Gemeente Voorbeeld"
+                    publicatiedatum: "2026-12-01T14:30:00+01:00"
+                    geopendOp: "2026-12-01T19:12:00+01:00"
+                    handelingsperspectief: "informatie_geven"
+                    deadline: "2026-12-15T23:59:59+01:00"
+                    contexten:
+                      - urn: "urn:nl:gemeenten:zaak:11234899818"
+                      - urn: "urn:nl:gemeenten:taak:7d1e2f3a-4b5c-4d6e-8f70-112233445566"
+                    bijlagen: []
+                  - uuid: "b1e2c3d4-0005-4a1a-8a1a-000000000005"
+                    urn: "urn:nl:waterschappen:bericht:b1e2c3d4-0005-4a1a-8a1a-000000000005"
+                    onderwerp: "Aanslag waterschapsbelasting 2026"
+                    tekst: "Uw aanslag waterschapsbelasting 2026 staat klaar. Betaal voor 31 augustus."
+                    afzender: "Waterschap Voorbeeld"
+                    publicatiedatum: "2026-03-01T08:00:00+01:00"
+                    geopendOp: "2026-03-02T10:00:00+01:00"
+                    handelingsperspectief: "betalen"
+                    deadline: "2026-08-31T23:59:59+02:00"
+                    contexten:
+                      - urn: "urn:nl:waterschappen:belasting:2026-waterschap"
+                    bijlagen: []
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /berichten/{uuid}:
+    parameters:
+      - $ref: "#/components/parameters/uuid"
+    get:
+      operationId: retrieveBericht
+      summary: Haal één bericht op
+      description: |
+        Geeft één bericht terug, in dezelfde vorm en met dezelfde waarden als in
+        `GET /berichten`. Voor een directe link naar een bericht, bijvoorbeeld vanuit een
+        attendering.
+
+        Ophalen markeert het bericht niet als geopend. Dat doet het portaal expliciet met
+        `POST /berichten/{uuid}/geopend` op het moment dat de burger het bericht echt opent.
+      tags:
+        - Berichten
+      responses:
+        "200":
+          description: Succesvol
+          headers:
+            API-Version:
+              $ref: "#/components/headers/API-Version"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bericht"
+              example:
+                uuid: "b1e2c3d4-0001-4a1a-8a1a-000000000001"
+                urn: "urn:nl:gemeenten:bericht:b1e2c3d4-0001-4a1a-8a1a-000000000001"
+                onderwerp: "Besluit op uw aanvraag subsidie"
+                tekst: |
+                  Beste inwoner,
+
+                  Wij hebben uw aanvraag voor subsidie geluidsisolatie beoordeeld. U krijgt de
+                  subsidie. In de bijlage leest u het besluit.
+
+                  Meer weten? Kijk op https://www.gemeente.nl/geluidsisolatie.
+                afzender: "Gemeente Voorbeeld"
+                publicatiedatum: "2026-12-10T09:00:00+01:00"
+                geopendOp: null
+                handelingsperspectief: "informatie_krijgen"
+                referentie: "SUB-2026-0042"
+                contexten:
+                  - urn: "urn:nl:gemeenten:zaak:11234899818"
+                    canonicalUrl: "https://portaal.gemeente.nl/zaken/11234899818"
+                bijlagen:
+                  - enkelvoudigInformatieobject: "https://documenten.example.com/api/v1/enkelvoudiginformatieobjecten/c1a0e2b4-1111-4a1a-8a1a-000000000005"
+                    titel: "Besluit subsidie"
+                    bestandsnaam: "besluit-subsidie.pdf"
+                    contentType: "application/pdf"
+                    bestandsomvang: 235520
+                    downloadUrl: "https://api.example.nl/v1/documenten/c1a0e2b4-1111-4a1a-8a1a-000000000005/download"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /berichten/{uuid}/geopend:
+    parameters:
+      - $ref: "#/components/parameters/uuid"
+    post:
+      operationId: markeerBerichtGeopend
+      summary: Markeer een bericht als geopend
+      description: |
+        Legt vast dat de burger uit het token dit bericht heeft geopend (UC-BRH-02). De bron zet
+        `geopendOp` op het huidige moment. Geen request body.
+
+        Idempotent: is het bericht al geopend, dan blijft `geopendOp` het eerste moment en geeft
+        de bron opnieuw `200`. Er is geen weg terug naar ongeopend.
+
+        `geopendOp` gaat alleen over de MijnOmgeving. Het staat los van de Berichtenbox van
+        MijnOverheid.
+      tags:
+        - Berichten
+      responses:
+        "200":
+          description: Bericht staat als geopend gemarkeerd. Geeft het bericht terug.
+          headers:
+            API-Version:
+              $ref: "#/components/headers/API-Version"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bericht"
+              example:
+                uuid: "b1e2c3d4-0001-4a1a-8a1a-000000000001"
+                urn: "urn:nl:gemeenten:bericht:b1e2c3d4-0001-4a1a-8a1a-000000000001"
+                onderwerp: "Besluit op uw aanvraag subsidie"
+                tekst: "Wij hebben uw aanvraag beoordeeld. U krijgt de subsidie. In de bijlage leest u het besluit."
+                afzender: "Gemeente Voorbeeld"
+                publicatiedatum: "2026-12-10T09:00:00+01:00"
+                geopendOp: "2026-12-14T10:15:00+01:00"
+                handelingsperspectief: "informatie_krijgen"
+                contexten:
+                  - urn: "urn:nl:gemeenten:zaak:11234899818"
+                bijlagen:
+                  - enkelvoudigInformatieobject: "https://documenten.example.com/api/v1/enkelvoudiginformatieobjecten/c1a0e2b4-1111-4a1a-8a1a-000000000005"
+                    titel: "Besluit subsidie"
+                    contentType: "application/pdf"
+                    bestandsomvang: 235520
+                    downloadUrl: "https://api.example.nl/v1/documenten/c1a0e2b4-1111-4a1a-8a1a-000000000005/download"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+components:
+  parameters:
+    uuid:
+      name: uuid
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      example: "b1e2c3d4-0001-4a1a-8a1a-000000000001"
+    page:
+      name: page
+      in: query
+      description: Het paginanummer dat moet worden opgehaald.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    pageSize:
+      name: pageSize
+      in: query
+      description: Het aantal items per pagina.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  schemas:
+    BerichtLijst:
+      description: Gepagineerde lijst volgens `patterns/pagination`.
+      type: object
+      required: [count, next, previous, results]
+      properties:
+        count:
+          type: integer
+          description: Totaal aantal berichten over alle pagina's.
+        next:
+          type: [string, "null"]
+          format: uri
+        previous:
+          type: [string, "null"]
+          format: uri
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/Bericht"
+
+    Bericht:
+      description: |
+        Een bericht zoals de MijnOmgeving het toont. De inhoud komt uit het gedeelde schema
+        `schemas/berichten/next.json`; deze API voegt alleen `uuid`, `urn` en de weergavegegevens
+        en downloadlink van bijlagen toe. Overzicht en detail geven dezelfde vorm.
+      allOf:
+        - $ref: "../../../schemas/berichten/next.json#/$defs/Bericht"
+        - type: object
+          required: [uuid, urn, geopendOp]
+          properties:
+            uuid:
+              type: string
+              format: uuid
+              readOnly: true
+              example: "b1e2c3d4-0001-4a1a-8a1a-000000000001"
+            urn:
+              type: string
+              pattern: "^urn:"
+              readOnly: true
+              description: Organisatie-onafhankelijke identifier van het bericht.
+              example: "urn:nl:gemeenten:bericht:b1e2c3d4-0001-4a1a-8a1a-000000000001"
+            geopendOp:
+              type: [string, "null"]
+              format: date-time
+              readOnly: true
+              description: |
+                Altijd aanwezig; `null` als het bericht nog niet geopend is: het portaal toont het
+                dan als nieuw. De bron vult dit bij `POST /berichten/{uuid}/geopend`.
+            handelingsperspectief:
+              type: string
+              x-extensible-enum:
+                - betalen
+                - incasso
+                - informatie_geven
+                - informatie_krijgen
+                - reactie_ontvangen
+                - uitnodiging_voor_afspraak
+                - vernieuwing_nodig
+              description: |
+                Het portaal kan hier een label of icoon uit afleiden. Onbekende waarde of afwezig:
+                geen label. De handeling zelf loopt via MijnTaken.
+            bijlagen:
+              type: array
+              items:
+                $ref: "#/components/schemas/Bijlage"
+
+    Bijlage:
+      description: |
+        Verwijzing naar het document, met weergavegegevens volgens `patterns/weergavegegevens`
+        (dezelfde vorm als een bijlage in MijnGesprekken) en een downloadlink, zodat het
+        portaal de bijlage kan tonen en openen zonder de Documenten API aan te roepen.
+      allOf:
+        - $ref: "../../../schemas/berichten/next.json#/$defs/Bijlage"
+        - $ref: "../../../patterns/weergavegegevens/next.yaml#/schemas/DocumentWeergave"
+        - type: object
+          required: [downloadUrl]
+          properties:
+            downloadUrl:
+              type: string
+              format: uri
+              readOnly: true
+              description: Downloadlink. Vereist hetzelfde toegangstoken als deze API.
+
+  headers:
+    API-Version:
+      description: Versie van de API die de respons heeft gegenereerd.
+      schema:
+        type: string
+        example: next
+
+  responses:
+    BadRequest:
+      description: Ongeldige aanvraag
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../../schemas/fout/next.json#/$defs/Fout"
+          example:
+            type: about:blank
+            code: ONGELDIGE_AANVRAAG
+            title: Ongeldige aanvraag
+            status: 400
+            detail: "Parameter 'context' moet een URN zijn."
+            instance: /berichten
+    Unauthorized:
+      description: Authenticatie vereist
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../../schemas/fout/next.json#/$defs/Fout"
+          example:
+            type: about:blank
+            code: NIET_GEAUTHENTICEERD
+            title: Authenticatie vereist
+            status: 401
+            detail: "Geen geldige toegangstoken meegestuurd."
+            instance: /berichten
+    Forbidden:
+      description: |
+        Geldig token, maar het bericht is niet aan de burger uit het token gericht.
+        Zie `RecordNietGemachtigd` in `patterns/federated-auth`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../../schemas/fout/next.json#/$defs/Fout"
+          example:
+            type: about:blank
+            code: NIET_GEMACHTIGD
+            title: Niet gemachtigd voor dit bericht
+            status: 403
+            detail: "Dit bericht is niet aan u gericht."
+            instance: /berichten/b1e2c3d4-0003-4a1a-8a1a-000000000003
+    NotFound:
+      description: Bericht niet gevonden, of nog niet gepubliceerd
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../../schemas/fout/next.json#/$defs/Fout"
+          example:
+            type: about:blank
+            code: BERICHT_NIET_GEVONDEN
+            title: Bericht niet gevonden
+            status: 404
+            detail: "Er bestaat geen bericht met dit uuid."
+            instance: /berichten/00000000-0000-4000-8000-000000000000
+
+  securitySchemes:
+    FederatedOAuth2:
+      type: oauth2
+      description: |
+        Volgens `patterns/federated-auth`. Portalen (publieke clients) gebruiken
+        `authorizationCode` met PKCE; het token draagt de identiteit van de burger.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.example.nl/oauth2/authorize
+          tokenUrl: https://auth.example.nl/oauth2/token
+          scopes:
+            berichten:lezen: Berichten aan de ingelogde burger lezen en als geopend markeren.
