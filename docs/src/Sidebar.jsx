@@ -1,16 +1,21 @@
-import React from "react";
+import React, { useState } from "react";
 import vngLogo from "./vng-logo.svg";
 
 const issuesUrl = "https://github.com/VNG-Realisatie/Interactie-APIs/issues";
 
 export default function Sidebar({ data, params, navigate }) {
+  // Op smalle schermen klapt het menu in; de knop is alleen daar zichtbaar.
+  const [open, setOpen] = useState(false);
+
   const go = (e, query) => {
     e.preventDefault();
+    setOpen(false);
     navigate(query);
   };
 
   return (
-    <aside className="portal-sidebar">
+    <aside className={"portal-sidebar" + (open ? " is-open" : "")}>
+      <div className="sidebar-header">
       <h2>
         <a
           href="/"
@@ -34,15 +39,34 @@ export default function Sidebar({ data, params, navigate }) {
           API lab
         </a>
       </h2>
+      <button
+        type="button"
+        className="sidebar-menu-toggle"
+        aria-expanded={open}
+        aria-controls="portal-nav"
+        onClick={() => setOpen(!open)}
+      >
+        {open ? "Sluiten" : "Menu"}
+      </button>
+      </div>
       <a className="sidebar-demo-button" href="/mijnoverheid/">
         MijnOverheid demo
       </a>
-      <nav>
+      <nav id="portal-nav">
         <div className="nav-section">
           <ul>
             <li>
               <a href="/" onClick={(e) => go(e, "")}>
                 Home
+              </a>
+            </li>
+            <li>
+              <a
+                href="/?page=mijnservices"
+                onClick={(e) => go(e, "page=mijnservices")}
+                aria-current={params?.page === "mijnservices" ? "page" : undefined}
+              >
+                MijnServices: wie doet wat
               </a>
             </li>
             <li>
