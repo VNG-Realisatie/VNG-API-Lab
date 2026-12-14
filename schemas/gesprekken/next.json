@@ -67,6 +67,30 @@
             "https://klantinteracties.example.com/api/v1/klantcontacten/7c1e2d3f-5b8e-4d21-9a6f-0c1e2d3f4a5b"
           ]
         },
+        "automatischSluitenOp": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "readOnly": true,
+          "description": "Het moment waarop de registratie het gesprek automatisch sluit, volgens de regel in \"Contactmoment\" in de API-beschrijving: standaard 3 dagen na de laatste bijdrage van de gemeente die niet automatisch is; de gemeente mag een andere termijn instellen. De registratie berekent dit. `null` zolang het gesprek op de gemeente wacht (de laatste bijdrage die niet automatisch is, is van de inwoner) en zodra het gesprek is beëindigd. Het verandert met elke nieuwe bijdrage en staat daarom niet in de patch van events; een portaal leest het met GET.\n",
+          "examples": [
+            "2026-03-14T10:45:00Z"
+          ]
+        },
+        "geslotenDoor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "readOnly": true,
+          "description": "URL-referentie naar de gespreksdeelname die het gesprek heeft beëindigd met `POST /gesprekken/{uuid}/eindigen`. `null` zolang het gesprek loopt en als de registratie het gesprek automatisch heeft gesloten. Niet op te geven of te wijzigen.\n",
+          "examples": [
+            "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
+          ]
+        },
         "gespreksonderwerp": {
           "type": "string",
           "description": "Het onderwerp van het gesprek.",

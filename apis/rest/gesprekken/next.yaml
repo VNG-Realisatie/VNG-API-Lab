@@ -92,6 +92,10 @@ info:
     eindigen: `momentEindeGesprek` wordt gezet, `gesprek.beeindigd` volgt en
     het klantcontact ontstaat.
 
+    Een portaal ziet in `automatischSluitenOp` op het gesprek wanneer het
+    automatisch sluit, en in `geslotenDoor` welke deelnemer het heeft
+    beëindigd (`null` bij automatisch sluiten).
+
     ## Automatisch antwoord
 
     Een registratie mag op elke bijdrage van een inwoner automatisch
@@ -364,6 +368,8 @@ paths:
                         aanvangsmomentGesprek: "2026-07-12T13:30:00+02:00"
                         momentEindeGesprek: null
                         contactmoment: null
+                        automatischSluitenOp: null
+                        geslotenDoor: null
                         gespreksonderwerp: "Vraag over de offerte woningverbetering"
                         aanleidingZaak: "https://zaken.example.com/api/v1/zaken/550e8400-e29b-41d4-a716-446655440000"
                         aanleidingThema: null
@@ -389,6 +395,8 @@ paths:
                         aanvangsmomentGesprek: "2026-06-12T10:00:00+02:00"
                         momentEindeGesprek: "2026-06-15T16:20:00+02:00"
                         contactmoment: "https://klantinteracties.example.com/api/v1/klantcontacten/9e4c3f5b-6d7a-4b8c-9d2e-3f4a5b6c7d81"
+                        automatischSluitenOp: null
+                        geslotenDoor: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
                         gespreksonderwerp: "Afspraak geluidsonderzoek verzetten"
                         aanleidingZaak: "https://zaken.example.com/api/v1/zaken/550e8400-e29b-41d4-a716-446655440000"
                         aanleidingThema: null
@@ -570,6 +578,8 @@ paths:
                     aanvangsmomentGesprek: "2026-07-12T13:30:00+02:00"
                     momentEindeGesprek: null
                     contactmoment: null
+                    automatischSluitenOp: null
+                    geslotenDoor: null
                     gespreksonderwerp: "Vraag over de offerte woningverbetering"
                     aanleidingZaak: "https://zaken.example.com/api/v1/zaken/550e8400-e29b-41d4-a716-446655440000"
                     aanleidingThema: null
@@ -650,6 +660,10 @@ paths:
         Automatisch sluiten na de termijn (standaard 3 dagen na de laatste
         bijdrage van de gemeente, zie "Contactmoment") doet de registratie zelf, buiten de API, met hetzelfde
         resultaat.
+
+        `eindigen` zet `geslotenDoor` op de gespreksdeelname van de aanroeper;
+        bij automatisch sluiten blijft `geslotenDoor` `null`. Wanneer een
+        gesprek automatisch sluit, staat in `automatischSluitenOp`.
 
         Bij het afsluiten, ook bij automatisch sluiten, maakt de registratie
         het klantcontact aan in Klantinteracties en vult `contactmoment`
@@ -934,7 +948,7 @@ paths:
         | `type` | Ontstaat bij | `data` (een JSONCommit, behalve bij `geredigeerd`) |
         |---|---|---|
         | `nl.vng.gesprekken.gesprek.aangemaakt` | `POST /gesprekken` | `resourceData`: het `Gesprek` |
-        | `nl.vng.gesprekken.gesprek.beeindigd` | `POST /gesprekken/{uuid}/eindigen`, automatisch sluiten na de termijn | `patch`: `momentEindeGesprek` en `contactmoment` |
+        | `nl.vng.gesprekken.gesprek.beeindigd` | `POST /gesprekken/{uuid}/eindigen`, automatisch sluiten na de termijn | `patch`: `momentEindeGesprek`, `contactmoment` en `geslotenDoor` |
         | `nl.vng.gesprekken.gesprek.verwijderd` | vernietiging na afloop van de bewaartermijn | `deleted: true` |
         | `nl.vng.gesprekken.gesprek.geredigeerd` | inhoud van het gesprek uit de historie verwijderd (beheerhandeling) | `Redactie` |
         | `nl.vng.gesprekken.gespreksbijdrage.aangemaakt` | `eersteBijdrage` bij `POST /gesprekken`, `POST /gespreksbijdragen` | `resourceData`: de `Gespreksbijdrage` |
@@ -1031,7 +1045,7 @@ paths:
 
             id: 00000000000000018431
             event: nl.vng.gesprekken.gesprek.beeindigd
-            data: {"specversion":"1.0","id":"0b7e1c52-6f0e-4d8a-9c1b-2f3e4d5a6b7c","source":"https://gesprekken.example.com/api/v1","type":"nl.vng.gesprekken.gesprek.beeindigd","subject":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","time":"2026-03-11T10:45:00Z","sequence":"00000000000000018431","datacontenttype":"application/json","aanleidingzaak":"https://zaken.example.com/api/v1/zaken/def456","data":{"resourceId":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","schema":"https://raw.githubusercontent.com/VNG-Realisatie/vng-api-lab/main/schemas/gesprekken/next.json#/$defs/Gesprek","patch":{"momentEindeGesprek":"2026-03-11T10:45:00Z","contactmoment":"https://klantinteracties.example.com/api/v1/klantcontacten/7c1e2d3f-5b8e-4d21-9a6f-0c1e2d3f4a5b"}}}
+            data: {"specversion":"1.0","id":"0b7e1c52-6f0e-4d8a-9c1b-2f3e4d5a6b7c","source":"https://gesprekken.example.com/api/v1","type":"nl.vng.gesprekken.gesprek.beeindigd","subject":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","time":"2026-03-11T10:45:00Z","sequence":"00000000000000018431","datacontenttype":"application/json","aanleidingzaak":"https://zaken.example.com/api/v1/zaken/def456","data":{"resourceId":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","schema":"https://raw.githubusercontent.com/VNG-Realisatie/vng-api-lab/main/schemas/gesprekken/next.json#/$defs/Gesprek","patch":{"momentEindeGesprek":"2026-03-11T10:45:00Z","contactmoment":"https://klantinteracties.example.com/api/v1/klantcontacten/7c1e2d3f-5b8e-4d21-9a6f-0c1e2d3f4a5b","geslotenDoor":null}}}
             ```
           content:
             text/event-stream:
@@ -1610,6 +1624,10 @@ components:
                           type: string
                           format: date-time
                         contactmoment:
+                          type: string
+                          format: uri
+                          nullable: true
+                        geslotenDoor:
                           type: string
                           format: uri
                           nullable: true
