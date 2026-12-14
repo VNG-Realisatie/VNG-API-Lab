@@ -373,6 +373,7 @@ paths:
                         laatsteBijdrage:
                           uuid: "8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c72"
                           url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c72"
+                          volgnummer: 2
                           verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
                           tekstFragment: "Hartelijk dank voor uw bericht. Wij hebben uw vraag in goede orde ontvangen."
                           leveringsmoment: "2026-07-13T09:30:00+02:00"
@@ -397,6 +398,7 @@ paths:
                         laatsteBijdrage:
                           uuid: "8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c79"
                           url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c79"
+                          volgnummer: 4
                           verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
                           tekstFragment: "De afspraak is verzet naar woensdag 5 januari."
                           leveringsmoment: "2026-06-15T16:15:00+02:00"
@@ -525,7 +527,11 @@ paths:
       summary: Gesprek ophalen
       description: >
         Geeft één gesprek terug, inclusief de gespreksbijdragen die tot nu toe
-        aan dit gesprek zijn toegevoegd (chronologisch, oudste eerst).
+        aan dit gesprek zijn toegevoegd, op `volgnummer` (oudste eerst).
+
+        Zonder eventstroom haalt een client met `bijdragen__volgnummer__gt`
+        alleen de bijdragen op die hij nog niet heeft. Een gat in de nummers
+        betekent dat hij iets mist.
       tags:
         - Gesprekken
       parameters:
@@ -536,6 +542,14 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: bijdragen__volgnummer__gt
+          in: query
+          description: >
+            Neem in `gespreksbijdragen` alleen de bijdragen op met een hoger
+            `volgnummer` dan dit. De rest van het gesprek komt volledig mee.
+          schema:
+            type: integer
+            minimum: 0
       responses:
         "200":
           description: OK
@@ -591,6 +605,7 @@ paths:
                     gespreksbijdragen:
                       - uuid: "8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c71"
                         url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c71"
+                        volgnummer: 1
                         automatisch: false
                         leveringsmoment: "2026-07-12T13:30:00+02:00"
                         verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
@@ -600,6 +615,7 @@ paths:
                         bijlagen: []
                       - uuid: "8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c72"
                         url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c72"
+                        volgnummer: 2
                         automatisch: true
                         leveringsmoment: "2026-07-13T09:30:00+02:00"
                         verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
@@ -1005,7 +1021,7 @@ paths:
 
             id: 18424
             event: nl.vng.gesprekken.gespreksbijdrage.aangemaakt
-            data: {"specversion":"1.0","id":"7f3c2a10-5b8e-4d21-9a6f-0c1e2d3f4a5b","source":"https://gesprekken.example.com/api/v1","type":"nl.vng.gesprekken.gespreksbijdrage.aangemaakt","subject":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","time":"2026-03-11T10:05:00Z","sequence":"18424","datacontenttype":"application/json","aanleidingzaak":"https://zaken.example.com/api/v1/zaken/def456","data":{"resourceId":"https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001","schema":"https://raw.githubusercontent.com/VNG-Realisatie/vng-api-lab/main/schemas/gesprekken/next.json#/$defs/Gespreksbijdrage","resourceData":{"url":"https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001","gesprek":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","verzender":"https://gesprekken.example.com/api/v1/gespreksdeelnames/550e8400-e29b-41d4-a716-446655440000","tekstGespreksBijdrage":"Er ligt een losse stoeptegel voor Dorpsstraat 12.","leveringsmoment":"2026-03-11T10:05:00Z","bijlagen":[]}}}
+            data: {"specversion":"1.0","id":"7f3c2a10-5b8e-4d21-9a6f-0c1e2d3f4a5b","source":"https://gesprekken.example.com/api/v1","type":"nl.vng.gesprekken.gespreksbijdrage.aangemaakt","subject":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","time":"2026-03-11T10:05:00Z","sequence":"18424","datacontenttype":"application/json","aanleidingzaak":"https://zaken.example.com/api/v1/zaken/def456","data":{"resourceId":"https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001","schema":"https://raw.githubusercontent.com/VNG-Realisatie/vng-api-lab/main/schemas/gesprekken/next.json#/$defs/Gespreksbijdrage","resourceData":{"url":"https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001","volgnummer":1,"gesprek":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","verzender":"https://gesprekken.example.com/api/v1/gespreksdeelnames/550e8400-e29b-41d4-a716-446655440000","tekstGespreksBijdrage":"Er ligt een losse stoeptegel voor Dorpsstraat 12.","leveringsmoment":"2026-03-11T10:05:00Z","bijlagen":[]}}}
 
             : ping
 
@@ -1134,8 +1150,8 @@ components:
               items:
                 $ref: '#/components/schemas/Gespreksbijdrage'
               description: >
-                De gespreksbijdragen binnen dit gesprek, chronologisch
-                geordend (oudste eerst).
+                De gespreksbijdragen binnen dit gesprek, geordend op
+                `volgnummer` (oudste eerst).
 
     GesprekList:
       description: >
@@ -1207,6 +1223,7 @@ components:
       required:
         - uuid
         - url
+        - volgnummer
         - verzender
         - leveringsmoment
       properties:
@@ -1215,6 +1232,13 @@ components:
           format: uuid
           description: UUID van de gespreksbijdrage.
           example: "550e8400-e29b-41d4-a716-446655440001"
+        volgnummer:
+          type: integer
+          minimum: 1
+          description: >
+            `volgnummer` van de laatste bijdrage. Is het hoger dan wat een
+            client heeft, dan is er iets nieuws.
+          example: 2
         url:
           type: string
           format: uri
@@ -1803,6 +1827,7 @@ components:
           resourceData:
             uuid: "550e8400-e29b-41d4-a716-446655440001"
             url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001"
+            volgnummer: 1
             leveringsmoment: "2026-03-11T10:05:00Z"
             verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/550e8400-e29b-41d4-a716-446655440000"
             tekstGespreksBijdrage: "Goedemorgen, ik wil graag informatie over de aanvraagprocedure."

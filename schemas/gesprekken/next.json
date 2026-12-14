@@ -154,6 +154,15 @@
           "readOnly": true,
           "description": "URL van deze resource."
         },
+        "volgnummer": {
+          "type": "integer",
+          "minimum": 1,
+          "readOnly": true,
+          "description": "Positie van de bijdrage binnen het gesprek: 1 voor de eerste bijdrage, daarna steeds 1 hoger, zonder gaten. De registratie kent het toe bij het opslaan. Bepaalt de volgorde; `leveringsmoment` is voor weergave. Een geredigeerde bijdrage houdt haar nummer. Niet hetzelfde als `sequence` in een CloudEvent: dat is de positie in de hele stroom.\n",
+          "examples": [
+            3
+          ]
+        },
         "automatisch": {
           "type": "boolean",
           "readOnly": true,
@@ -217,6 +226,7 @@
       "required": [
         "uuid",
         "url",
+        "volgnummer",
         "leveringsmoment",
         "tekstGespreksBijdrage",
         "gesprek",
