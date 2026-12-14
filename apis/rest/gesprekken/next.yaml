@@ -281,6 +281,17 @@ paths:
           schema:
             type: string
             format: uri
+        - name: ongelezen
+          in: query
+          description: >
+            Met `true` alleen gesprekken waarin de deelnemer uit
+            `gespreksdeelname`, `gespreksdeelname__partij` of
+            `gespreksdeelname__actor` ongelezen bijdragen heeft; met `false`
+            alleen gesprekken zonder. Zonder een van die filters is het
+            antwoord 400. Tel de resultaten voor een totaal, bijvoorbeeld een
+            badge in de MijnOmgeving.
+          schema:
+            type: boolean
         - name: aanvangsmomentGesprek__gte
           in: query
           description: Filter op aanvangsmoment (groter dan of gelijk aan).
@@ -366,6 +377,11 @@ paths:
                           tekstFragment: "Hartelijk dank voor uw bericht. Wij hebben uw vraag in goede orde ontvangen."
                           leveringsmoment: "2026-07-13T09:30:00+02:00"
                           aantalBijlagen: 0
+                        ongelezen:
+                          - gespreksdeelname: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
+                            aantal: 0
+                          - gespreksdeelname: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
+                            aantal: 1
                       - uuid: "6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a52"
                         url: "https://gesprekken.example.com/api/v1/gesprekken/6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a52"
                         referentie: "2026-GEM-00377"
@@ -385,6 +401,11 @@ paths:
                           tekstFragment: "De afspraak is verzet naar woensdag 5 januari."
                           leveringsmoment: "2026-06-15T16:15:00+02:00"
                           aantalBijlagen: 0
+                        ongelezen:
+                          - gespreksdeelname: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
+                            aantal: 0
+                          - gespreksdeelname: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
+                            aantal: 0
         "400":
           $ref: '#/components/responses/400'
         "401":
@@ -562,6 +583,11 @@ paths:
                         actor: "https://klantinteracties.example.com/api/v1/actoren/3f2a9c1e-0b7d-4e5a-9f1c-2d3e4f5a6b7c"
                         naam: "Gemeente Demodam"
                         namens: null
+                    ongelezen:
+                      - gespreksdeelname: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
+                        aantal: 0
+                      - gespreksdeelname: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
+                        aantal: 1
                     gespreksbijdragen:
                       - uuid: "8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c71"
                         url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c71"
@@ -1100,6 +1126,8 @@ components:
                 De deelnames aan dit gesprek, oudste eerst. Een client heeft ze
                 nodig om te zien welke bijdragen van de eigen deelname zijn en
                 met welke deelname hij reageert.
+            ongelezen:
+              $ref: '#/components/schemas/OngelezenPerDeelname'
             gespreksbijdragen:
               type: array
               readOnly: true
@@ -1127,15 +1155,45 @@ components:
       description: >
         Een gesprek in `GesprekList`, met de laatste bijdrage als
         weergavegegevens (zie `patterns/weergavegegevens`). Zo kan een overzicht
-        het laatste bericht tonen zonder per gesprek het detail op te halen. Een
-        ongelezen-teller staat hier niet in: die verschilt per aanroeper en is
-        nog een open punt.
+        het laatste bericht tonen zonder per gesprek het detail op te halen.
+        `ongelezen` geeft per deelname het aantal ongelezen bijdragen, zodat
+        een overzicht "3 nieuw" kan tonen.
       allOf:
         - $ref: '#/components/schemas/Gesprek'
         - type: object
           properties:
             laatsteBijdrage:
               $ref: '#/components/schemas/LaatsteBijdrage'
+            ongelezen:
+              $ref: '#/components/schemas/OngelezenPerDeelname'
+
+    OngelezenPerDeelname:
+      type: array
+      readOnly: true
+      description: >
+        Per lopende gespreksdeelname het aantal gespreksbijdragen dat die
+        deelname nog niet als gelezen heeft gemarkeerd (`POST
+        /gespreksbijdragen/{uuid}/gelezen`). Eigen bijdragen en automatische
+        antwoorden tellen niet mee. Het getal is per deelname en dus voor elke
+        aanroeper hetzelfde; een afnemer kiest de deelname die bij hem hoort.
+        De registratie telt het uit de leesregistraties: er is geen status om
+        bij te houden. Staat niet in events: een afnemer van de stroom telt
+        zelf uit `gespreksbijdrage.aangemaakt` en `gespreksbijdrage.gelezen`.
+      items:
+        type: object
+        required:
+          - gespreksdeelname
+          - aantal
+        properties:
+          gespreksdeelname:
+            type: string
+            format: uri
+            description: URL van de gespreksdeelname.
+          aantal:
+            type: integer
+            minimum: 0
+            description: Aantal ongelezen bijdragen voor deze deelname.
+            example: 3
 
     LaatsteBijdrage:
       type: object
@@ -1437,6 +1495,11 @@ components:
           type: string
           format: uri
           description: Gesprekken met deze ZAAK als aanleiding.
+        ongelezen:
+          type: boolean
+          description: >
+            Met `true` alleen gesprekken waarin de deelnemer met het opgegeven
+            identificatiegegeven ongelezen bijdragen heeft.
 
     # ───── EVENTS ──────────────────────────────────────────────────────────
 
