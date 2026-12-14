@@ -25,9 +25,9 @@ info:
                                       uitvoering.canonicalUrl = details.uitvraagLink
       taakSoort betaaltaak         -> uitvoering.type betaling; Open VTB levert geen
                                       betaallink, de adapter moet die maken
-      taakSoort formuliertaak      -> uitvoering.type formulier,
-                                      uitvoering.definitie.schema = details.formulierDefinitie;
-                                      geen canonicalUrl, de adapter moet die maken
+      taakSoort formuliertaak      -> uitvoering.type formulier; Open VTB levert geen
+                                      link, de adapter moet die maken (de
+                                      formulierDefinitie blijft bij de formulierendienst)
       isToegewezenAan              -> niet in MijnTaken: de burger komt uit het token
 
     Let op: Open VTB autoriseert per applicatie (`Authorization: Token ...`), niet per

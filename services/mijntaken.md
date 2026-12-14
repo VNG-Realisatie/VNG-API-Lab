@@ -49,7 +49,7 @@ een vervolgstap binnen een lopende context (bijv. een zaak).
 
 **MijnTaken** is een service waarmee een MijnOmgeving taken kan tonen en een gebruiker kan begeleiden bij het
 uitvoeren ervan — zonder dat de portaal-laag uitvoeringsdata hoeft op te slaan. Taken worden altijd **uitgevoerd
-bij de provider**; het portaal kan, afhankelijk van taaktype, lokaal renderen of doorverwijzen.
+bij de provider**; het portaal toont de taak en verwijst door naar de dienst die hem uitvoert.
 
 In implementaties kan **OpenVTB** van Maykin worden gebruikt als component voor het registreren en
 ontsluiten van verzoeken, taken en berichten. OpenVTB is daarmee een relevante referentieimplementatie
@@ -79,7 +79,7 @@ andere providers kunnen hetzelfde contract ook aanbieden.
 
 ## Uitgangspunten voor “pilot / eerste implementaties”
 
-- Portaal toont taken en kan (optioneel) lokale uitvoering aanbieden waar mogelijk.
+- Portaal toont taken en verwijst voor de uitvoering door naar `uitvoering.canonicalUrl`.
 - Taakuitvoering blijft bij provider; portaal houdt hooguit “returnUrl” (navigatiecontext) bij.
 - Providers leveren minimaal een `uitvoering.canonicalUrl` als fallback.
 - Eerste implementaties kunnen OpenVTB gebruiken als takenprovider of als broncomponent achter een
@@ -99,9 +99,7 @@ De presentatie en interactie in de MijnOmgeving volgt bij voorkeur de NL Design 
 - **Taak lifecycle beheren**: de provider of het aanmakende proces verwerkt, sluit of laat taken
   verlopen wanneer zij niet langer geldig zijn.
 - **Taak uitvoeren**:
-  - **Redirect** naar `uitvoering.canonicalUrl` (altijd mogelijk als fallback).
-  - **Lokale uitvoering** (indien portaal type herkent en provider `uitvoering.definitie` levert): render + submit
-    naar `definitie.endpoint`.
+  - **Redirect** naar `uitvoering.canonicalUrl`, met een `returnUrl` terug naar het portaal.
 
 ## Capabilities
 
@@ -118,12 +116,12 @@ De presentatie en interactie in de MijnOmgeving volgt bij voorkeur de NL Design 
 | -------------- | ----------------------------------------------------------------------------------------------------- |
 | **TAAK**       | Afgebakend stuk werk dat iemand moet/kan doen, vaak gekoppeld aan een context (zaak/product/dossier). |
 | **CONTEXT**    | Het onderwerp/anker waarbinnen taken bestaan (bijv. ZAAK, PRODUCT), geïdentificeerd met een URN.      |
-| **UITVOERING** | Informatie die bepaalt hoe een taak uitgevoerd wordt (type + canonicalUrl + optionele definitie).     |
+| **UITVOERING** | Waar en wat voor handeling: soort (`type`, voor het knoplabel) en link (`canonicalUrl`).              |
 | **VERWERKER TAAK ID** | Optionele identifier waarmee de verwerkende applicatie een taak kan relateren aan de eigen administratie. |
 
 ## Informatiearchitectuur (hoog niveau)
 
-- **MijnOmgeving (portaal)**: presenteert taken, kiest tussen redirect of lokale uitvoering, beheert return-navigatie.
+- **MijnOmgeving (portaal)**: presenteert taken, verwijst door naar de uitvoering, beheert return-navigatie.
 - **MijnTaken provider**: levert contextresultaat (samenvattingen), taakdetail en uitvoeringsinformatie.
   De provider beheert taakstatus, verloop en verwijzingen naar bronprocessen.
 - **OpenVTB (Maykin)**: open-source component voor Verzoeken, Taken en Berichten. Kan worden ingezet
@@ -199,17 +197,25 @@ de velden op MijnTaken landen. Wat het blootlegt:
 ### Twee-staps flow (lijst → detail)
 
 1. **Zoek/overzicht**: `GET /taken` (samenvattingen)
-2. **Detail vlak vóór uitvoering**: `GET /taken/{uuid}` (volledige taak incl. type-specifieke uitvoeringsvelden)
+2. **Detail**: `GET /taken/{uuid}` (zelfde vorm als in de lijst; voor deeplinks en actuele status)
 
-### Uitvoering: lokaal vs redirect
+### Uitvoering: altijd via een link
 
-- Redirectpad: portaal gebruikt `uitvoering.canonicalUrl` en voegt een `returnUrl` toe.
-- Lokaal pad: portaal rendert op basis van `uitvoering.type` en `uitvoering.definitie` (indien aanwezig) en submit
-  naar `definitie.endpoint`.
+Het portaal gebruikt `uitvoering.canonicalUrl` en voegt een `returnUrl` toe. MijnTaken bevat geen
+formuliervelden, uploadregels of betaalgegevens: een taak is een verwijzing, geen uitvoering.
+
+| Soort       | Waar de uitvoering hoort                                                        |
+| ----------- | ------------------------------------------------------------------------------- |
+| `formulier` | Formulierendienst, met een eigen standaard voor definitie, antwoorden, indienen |
+| `upload`    | Documenten API (informatieobject), net als bijlagen bij MijnGesprekken          |
+| `betaling`  | Betaaldienst; bedrag en kenmerk liggen daar vast, niet in de URL                |
+
+Na uitvoering meldt die dienst de afronding aan de provider (buiten dit contract). Het portaal ziet
+de nieuwe status via `GET /taken`.
 
 ### Lifecycle en verantwoordelijkheid
 
-Het portaal is verantwoordelijk voor tonen, navigeren en eventueel lokaal renderen. De provider
+Het portaal is verantwoordelijk voor tonen en navigeren. De provider
 of het aanmakende proces is verantwoordelijk voor het registreren, actualiseren, sluiten en laten
 verlopen van taken. Taken worden waar mogelijk gekoppeld aan een hoofdobject zoals een zaak of
 product, zodat beheer, archivering en opschoning uitvoerbaar blijven.
