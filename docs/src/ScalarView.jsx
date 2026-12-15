@@ -37,7 +37,7 @@ function getFirstPathExample(spec) {
       return { pathTemplate, parameterNames: pathLevelNames };
     }
 
-    for (const method of ["get", "post", "put", "patch", "delete"]) {
+    for (const method of ["get", "query", "post", "put", "patch", "delete"]) {
       const operation = pathItem[method];
       if (!operation || typeof operation !== "object") continue;
 

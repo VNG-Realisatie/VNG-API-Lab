@@ -194,7 +194,7 @@ async function startMocks() {
     res.header("Access-Control-Allow-Origin", "*");
     res.header(
       "Access-Control-Allow-Methods",
-      "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+      "GET, QUERY, POST, PUT, PATCH, DELETE, OPTIONS",
     );
     res.header(
       "Access-Control-Allow-Headers",
@@ -202,6 +202,18 @@ async function startMocks() {
     );
     if (req.method === "OPTIONS") {
       return res.sendStatus(204);
+    }
+    next();
+  });
+
+  // Prism kent de methode QUERY nog niet (patterns/query). De terugval
+  // POST {collectie}/zoek heeft dezelfde body en hetzelfde antwoord, dus
+  // stuur QUERY daarheen.
+  app.use((req, _res, next) => {
+    if (req.method === "QUERY") {
+      const [pad, zoekdeel] = req.url.split(/\?(.*)/s);
+      req.method = "POST";
+      req.url = `${pad.replace(/\/$/, "")}/zoek${zoekdeel ? `?${zoekdeel}` : ""}`;
     }
     next();
   });

@@ -30,7 +30,7 @@
     "@redocly/cli": "2.57.0",
     "@scalar/cli": "latest",
     "@stoplight/prism-cli": "^5.11.0",
-    "@stoplight/spectral-cli": "^6.11.0",
+    "@stoplight/spectral-cli": "^6.17.1",
     "@vitejs/plugin-react": "^4.2.0",
     "concurrently": "^8.2.2",
     "dotenv": "^17.4.2",

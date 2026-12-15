@@ -1,4 +1,4 @@
-openapi: 3.1.0
+openapi: 3.2.0
 info:
   title: MijnProducten
   description: |
@@ -50,7 +50,8 @@ info:
 
     ### 4. Privacy by design
 
-    Producten van een klant worden opgevraagd via `POST /producten/zoek`, zodat
+    Producten van een klant worden opgevraagd via `QUERY /producten` (HTTP-methode
+    QUERY, RFC 10008; zie [`patterns/query`](../../../patterns/query/next.yaml)), zodat
     `klantId` in de request body staat en niet in URL's, querystrings, browserhistory of
     access logs lekt. Dit wijkt bewust af van Open Product (dat met een querystring
     filtert): MijnProducten is een portaal-facing contract waarin identificerende
@@ -137,18 +138,84 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
-  /producten/zoek:
-    post:
-      operationId: zoekProducten
+  /producten:
+    query:
+      operationId: queryProducten
       summary: Zoek producten van een klant
       description: |
         Retourneert de producten van de opgegeven klant als **samenvattingen** (alleen
         de vaste kern). Het variabele `dataobject` en `verbruiksobject` worden pas
         meegeleverd in de detailrespons (`GET /producten/{uuid}`).
 
-        **Ontwerpkeuze — POST als query:** de filtercriteria (waaronder `klantId`)
-        staan in de request body, zodat identificerende gegevens niet in URL's of logs
-        lekken. De operatie is **safe** en **idempotent**.
+        De filtercriteria (waaronder `klantId`) staan in de request body, zodat
+        identificerende gegevens niet in URL's of logs lekken. `QUERY` is veilig en
+        idempotent: een client mag de vraag zonder risico herhalen.
+
+        Laat een client of gateway `QUERY` niet door, gebruik dan
+        `POST /producten/zoek`.
+      tags:
+        - Producten
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductQuery"
+      responses:
+        "200":
+          description: Succesvol
+          headers:
+            API-Version:
+              $ref: "#/components/headers/API-Version"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductSamenvatting"
+              example:
+                - uuid: "550e8400-e29b-41d4-a716-446655440000"
+                  producttype:
+                    code: "parkeervergunning"
+                    naam: "Parkeervergunning"
+                    omschrijving: "Een vergunning om te parkeren in een aangewezen gebied."
+                    uniformeProductNaam: "parkeervergunning"
+                  naam: "Parkeervergunning bewoners"
+                  status: "actief"
+                  startDatum: "2026-01-01"
+                  eindDatum: "2026-12-31"
+                - uuid: "7c12fbf6-e8ad-4c33-8e9c-095be615a8ad"
+                  producttype:
+                    code: "bezoekersregeling"
+                    naam: "Bezoekersregeling parkeren"
+                    omschrijving: "Regeling om bezoekers goedkoper te laten parkeren."
+                    uniformeProductNaam: "bezoekersregeling"
+                  naam: "Bezoekersvergunning Utrecht Oost"
+                  status: "actief"
+                  startDatum: "2026-02-15"
+                  eindDatum: "2027-02-14"
+                - uuid: "3b9542a1-a212-4f18-912c-6fa870d42999"
+                  producttype:
+                    code: "afvalpas"
+                    naam: "Afvalpas"
+                    omschrijving: "Toegangspas voor de ondergrondse restafvalcontainers."
+                    uniformeProductNaam: "afvalpas"
+                  naam: "Milieupas restafval"
+                  status: "actief"
+                  startDatum: "2025-06-01"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /producten/zoek:
+    post:
+      operationId: zoekProducten
+      summary: Zoek producten van een klant (terugval voor QUERY)
+      description: |
+        Zelfde body en zelfde antwoord als `QUERY /producten`, voor clients en gateways
+        die de methode `QUERY` nog niet ondersteunen. Deze operatie verandert niets en
+        vervalt zodra `QUERY` breed werkt.
       tags:
         - Producten
       requestBody:
@@ -363,7 +430,7 @@ components:
       type: object
       description: |
         Beknopte productrepresentatie — de **vaste kern**, voldoende voor een
-        overzichtslijst. Wordt teruggegeven door `POST /producten/zoek`.
+        overzichtslijst. Wordt teruggegeven door `QUERY /producten`.
       required:
         - uuid
         - producttype

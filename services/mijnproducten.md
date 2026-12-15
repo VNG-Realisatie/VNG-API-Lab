@@ -53,7 +53,7 @@ en vallen buiten dit contract.
 - **Vaste kern, variabele schil**: elk product heeft een vaste kern (`naam`, `startDatum`,
   `eindDatum`, `status`) plus een variabel `dataobject` waarvan de structuur per producttype
   verschilt en wordt beschreven door een JSON Schema.
-- **Data-minimalisatie**: `POST /producten/zoek` levert **samenvattingen**; het variabele deel
+- **Data-minimalisatie**: `QUERY /producten` levert **samenvattingen**; het variabele deel
   wordt pas opgehaald via `GET /producten/{uuid}`.
 - **Aansluiting op Open Product**: begrippen en veldnamen sluiten aan op
   [Open Product](https://github.com/maykinmedia/open-product) (`producttype`, `dataobject`,
@@ -154,11 +154,14 @@ Losse BPMN-bestanden:
 
 ## API's & patronen
 
-### POST als query (privacy + ergonomie)
+### Bevragen met QUERY (privacy + ergonomie)
 
-Het portaal gebruikt **`POST /producten/zoek`** als "query" zodat filtercriteria (waaronder
-`klantId`) in de body zitten. Dit voorkomt het lekken van identificerende gegevens via URL's,
-querystrings, browserhistory en access logs.
+Het portaal gebruikt **`QUERY /producten`** (HTTP-methode QUERY, RFC 10008), zodat filtercriteria
+(waaronder `klantId`) in de body zitten. Dit voorkomt het lekken van identificerende gegevens via URL's,
+querystrings, browserhistory en access logs. Zie [`patterns/query`](/?file=patterns/query/next.yaml).
+
+Laat een client of gateway `QUERY` niet door, dan geeft `POST /producten/zoek` met dezelfde body
+hetzelfde antwoord.
 
 ### Vaste kern, variabele schil
 
@@ -169,7 +172,7 @@ een JSON-object waarvan de structuur per producttype verschilt en wordt beschrev
 
 ### Twee-staps flow (lijst → detail)
 
-1. **Overzicht**: `POST /producten/zoek` (samenvattingen — alleen de vaste kern)
+1. **Overzicht**: `QUERY /producten` (samenvattingen — alleen de vaste kern)
 2. **Detail**: `GET /producten/{uuid}` (volledig product incl. `dataobject` en `verbruiksobject`)
 
 Het producttype wordt apart opgehaald via `GET /producttypen/{code}` voor de labels en typen van
@@ -182,7 +185,7 @@ de variabele attributen.
 - **Dataminimalisatie**: de lijstrespons bevat samenvattingen; het variabele detail volgt pas bij
   het inzien van één product.
 - **Geen identificerende gegevens in URL's**: het opvragen van producten van een klant gaat via
-  `POST /producten/zoek` met `klantId` in de body.
+  `QUERY /producten` met `klantId` in de body.
 - **Logging**: voorkom het loggen van request bodies met identificerende gegevens; log minimaal
   en doelgericht.
 
