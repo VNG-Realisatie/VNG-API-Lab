@@ -64,8 +64,8 @@ andere providers kunnen hetzelfde contract ook aanbieden.
 - **Common Ground**: gegevens blijven bij de bron; het portaal is een weergave- en interactielaag, geen register.
 - **Implementatie-onafhankelijk contract**: het contract beschrijft wat een MijnTaken provider levert.
   OpenVTB kan deze providerrol invullen, maar is geen verplichte afhankelijkheid voor het portaal.
-- **Data-minimalisatie**: `GET /taken` levert **samenvattingen**; detail wordt pas opgehaald vlak vóór uitvoering
-  via `GET /taken/{uuid}`.
+- **Data-minimalisatie**: een taak bevat alleen wat het portaal toont en één link; formulier-, upload- en
+  betaalgegevens blijven bij de dienst die de taak uitvoert.
 - **Registratie bij de bron/provider**: proces- of afhandelcomponenten registreren taken bij de
   provider, bijvoorbeeld in OpenVTB. Het portaal raadpleegt en toont taken, maar beheert de taak niet
   als eigen bron.
@@ -79,12 +79,12 @@ andere providers kunnen hetzelfde contract ook aanbieden.
 
 ## Uitgangspunten voor “pilot / eerste implementaties”
 
-- Portaal toont taken en verwijst voor de uitvoering door naar `uitvoering.canonicalUrl`.
+- Portaal toont taken en verwijst voor de uitvoering door naar `canonicalUrl`.
 - Taakuitvoering blijft bij provider; portaal houdt hooguit “returnUrl” (navigatiecontext) bij.
-- Providers leveren minimaal een `uitvoering.canonicalUrl` als fallback.
+- Providers leveren bij elke taak een `canonicalUrl`.
 - Eerste implementaties kunnen OpenVTB gebruiken als takenprovider of als broncomponent achter een
-  provider-adapter. Daarbij wordt getoetst of taaktype, status, contextkoppeling, verloopdatum en
-  uitvoeringsinformatie voldoende zijn voor de MijnOmgeving.
+  provider-adapter. Daarbij wordt getoetst of status, contextkoppeling, verloopdatum en
+  de link naar de uitvoering voldoende zijn voor de MijnOmgeving.
 
 ## NL Design System
 
@@ -93,13 +93,13 @@ De presentatie en interactie in de MijnOmgeving volgt bij voorkeur de NL Design 
 ## Use-cases
 
 - **Takenoverzicht**: gebruiker opent MijnTaken; portaal haalt context op en toont takenlijst.
-- **Taakdetail**: gebruiker kiest een taak; portaal haalt detail op vlak vóór uitvoering.
+- **Taakdetail**: gebruiker kiest een taak of volgt een deeplink; portaal toont titel, toelichting, deadline en de knop „Uitvoeren”.
 - **Taak registreren**: een proces- of afhandelcomponent maakt een taak aan bij de provider
-  (bijv. OpenVTB), inclusief context, status, verloopdatum en uitvoeringsinformatie.
+  (bijv. OpenVTB), inclusief context, status, verloopdatum en de link naar de uitvoering.
 - **Taak lifecycle beheren**: de provider of het aanmakende proces verwerkt, sluit of laat taken
   verlopen wanneer zij niet langer geldig zijn.
 - **Taak uitvoeren**:
-  - **Redirect** naar `uitvoering.canonicalUrl`, met een `returnUrl` terug naar het portaal.
+  - **Redirect** naar `canonicalUrl`, met een `returnUrl` terug naar het portaal.
 
 ## Capabilities
 
@@ -116,13 +116,13 @@ De presentatie en interactie in de MijnOmgeving volgt bij voorkeur de NL Design 
 | -------------- | ----------------------------------------------------------------------------------------------------- |
 | **TAAK**       | Afgebakend stuk werk dat iemand moet/kan doen, vaak gekoppeld aan een context (zaak/product/dossier). |
 | **CONTEXT**    | Het onderwerp/anker waarbinnen taken bestaan (bijv. ZAAK, PRODUCT), geïdentificeerd met een URN.      |
-| **UITVOERING** | Waar en wat voor handeling: soort (`type`, voor het knoplabel) en link (`canonicalUrl`).              |
+| **UITVOERING** | De dienst waar de burger de taak doet. MijnTaken kent alleen de link ernaartoe (`canonicalUrl`).       |
 | **VERWERKER TAAK ID** | Optionele identifier waarmee de verwerkende applicatie een taak kan relateren aan de eigen administratie. |
 
 ## Informatiearchitectuur (hoog niveau)
 
 - **MijnOmgeving (portaal)**: presenteert taken, verwijst door naar de uitvoering, beheert return-navigatie.
-- **MijnTaken provider**: levert contextresultaat (samenvattingen), taakdetail en uitvoeringsinformatie.
+- **MijnTaken provider**: levert taken met titel, status, deadline, context en een link naar de uitvoering.
   De provider beheert taakstatus, verloop en verwijzingen naar bronprocessen.
 - **OpenVTB (Maykin)**: open-source component voor Verzoeken, Taken en Berichten. Kan worden ingezet
   als takenregister/provider of als broncomponent achter een MijnTaken-adapter.
@@ -148,7 +148,7 @@ De presentatie en interactie in de MijnOmgeving volgt bij voorkeur de NL Design 
 - Endpoint: **`GET /taken`**
 - Filters (allemaal optioneel): `context` (URN van zaak, product of dossier), `status`, `page`, `pageSize`
 - Geen `klantId`: de provider leidt de burger af uit het token (`patterns/federated-auth`)
-- Output: `{count, next, previous, results}` met `TaakSamenvatting`-objecten, dezelfde envelop als MijnZaken
+- Output: `{count, next, previous, results}` met `Taak`-objecten, dezelfde envelop als MijnZaken
 
 Eerder gebruikte dit contract `POST /context/zoek` met `klantId` en `include` in de body. Dat is vervangen:
 met de burger uit het token staat er niets identificerends meer in de request, en het `include`-mechanisme
@@ -163,7 +163,7 @@ bron worden gebruikt door een provider die het MijnTaken-contract aanbiedt.
 De MijnTaken API blijft het portaalcontract. Portalen hoeven dus niet te weten of een provider
 OpenVTB, een eigen takenregister of een adapter bovenop een procesapplicatie gebruikt. Wel moet
 een OpenVTB-gebaseerde implementatie aantonen dat de vereiste velden en gedragingen beschikbaar
-zijn: taakstatus, verloopdatum, contextkoppeling, uitvoeringsinformatie, detailopvraag en een
+zijn: taakstatus, verloopdatum, contextkoppeling, link naar de uitvoering, detailopvraag en een
 stabiele relatie met de verwerkende applicatie.
 
 ### MijnTaken op een Open VTB-bron
@@ -176,7 +176,7 @@ profiel blootlegt:
 - Open VTB autoriseert per applicatie. De burger is een queryfilter met BSN in de URL, geen
   claim uit het token. Een adapter (of de bron zelf) moet burger-gebonden tokens afdwingen.
 - Alleen een `urltaak` heeft een link om de taak uit te voeren (`uitvraagLink`). Voor een
-  `betaaltaak` en een `formuliertaak` moet de adapter `uitvoering.canonicalUrl` zelf maken.
+  `betaaltaak` en een `formuliertaak` moet de adapter `canonicalUrl` zelf maken.
 - Statussen verschillen: `uitgevoerd` en `verwerkt` worden `afgerond`, `niet_uitgevoerd` en
   `afgebroken` worden `geannuleerd`.
 
@@ -196,21 +196,22 @@ de velden op MijnTaken landen. Wat het blootlegt:
 
 ### Twee-staps flow (lijst → detail)
 
-1. **Zoek/overzicht**: `GET /taken` (samenvattingen)
+1. **Zoek/overzicht**: `GET /taken`
 2. **Detail**: `GET /taken/{uuid}` (zelfde vorm als in de lijst; voor deeplinks en actuele status)
 
 ### Uitvoering: altijd via een link
 
-Het portaal gebruikt `uitvoering.canonicalUrl` en voegt een `returnUrl` toe. MijnTaken bevat geen
-formuliervelden, uploadregels of betaalgegevens: een taak is een verwijzing, geen uitvoering.
+Het portaal gebruikt `canonicalUrl` en voegt een `returnUrl` toe. MijnTaken bevat geen
+formuliervelden, uploadregels of betaalgegevens: een taak is een verwijzing, geen uitvoering. Er is
+ook geen taaktype: de titel zegt wat er moet gebeuren en de knop heet altijd „Uitvoeren”.
 
 | Soort       | Waar de uitvoering hoort                                                        |
 | ----------- | ------------------------------------------------------------------------------- |
-| `formulier` | Formulierendienst, met een eigen standaard voor definitie, antwoorden, indienen |
-| `upload`    | Documenten API (informatieobject), net als bijlagen bij MijnGesprekken          |
-| `betaling`  | Betaaldienst; bedrag en kenmerk liggen daar vast, niet in de URL                |
+| Formulier   | Formulierendienst, met een eigen standaard voor definitie, antwoorden, indienen |
+| Upload      | Documenten API (informatieobject), net als bijlagen bij MijnGesprekken          |
+| Betaling    | Betaaldienst; bedrag en kenmerk liggen daar vast, niet in de URL                |
 
-Na uitvoering meldt die dienst de afronding aan de provider (buiten dit contract). Het portaal ziet
+Afronden gebeurt bij de dienst die de taak uitvoert. Die meldt dat aan de provider (buiten dit contract). Het portaal ziet
 de nieuwe status via `GET /taken`.
 
 ### Lifecycle en verantwoordelijkheid
@@ -238,7 +239,7 @@ Losse bestanden:
 ## Informatiebeveiliging en privacy (richtinggevend)
 
 - **Doelbinding**: taken worden getoond/uitgevoerd voor dienstverlening; geen hergebruik voor andere doelen.
-- **Dataminimalisatie**: lijstrespons bevat samenvattingen; detail alleen bij uitvoering.
+- **Dataminimalisatie**: een taak bevat geen uitvoeringsgegevens, alleen een link.
 - **Logging**: voorkom het loggen van request bodies met identificerende gegevens; log minimaal en doelgericht.
 - **Vertrouwensrelatie**: portaal en provider moeten afspraken hebben over autorisatie, audit en misbruikpreventie
   (deployment/implementatieprofiel naast dit contract).
@@ -255,9 +256,8 @@ Losse bestanden:
   status, verloopdatum en sluiting; het portaal hoort robuust om te gaan met ontbrekende/nieuwe
   velden (forward compatible).
 - **Definition of Done voor implementaties**:
-  - Taken kunnen via het MijnTaken-contract als samenvatting en detail worden opgehaald.
-  - Elke taak heeft een status, titel, context of andere herleidbare relatie, en uitvoeringsinformatie.
-  - Er is een fallback via `uitvoering.canonicalUrl`.
+  - Taken kunnen via het MijnTaken-contract als lijst en per stuk worden opgehaald.
+  - Elke taak heeft een titel, status en `canonicalUrl`, en waar mogelijk een context.
   - De verantwoordelijkheden tussen portaal, provider, OpenVTB of andere broncomponenten zijn
     vastgelegd.
   - Lifecycle, archivering, logging en autorisatie zijn ingericht buiten de portaal-laag.

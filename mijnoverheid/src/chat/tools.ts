@@ -146,7 +146,7 @@ export async function runTool(
         titel: t(tk.titel),
         organisatie: orgFromContext(tk),
         deadline: tk.deadline || null,
-        actieNodig: tk.actieNodig !== false && tk.status !== "ter-info",
+        actieNodig: tk.actieNodig !== false && tk.status === "open",
         status: tk.status || "open",
       }));
       return { aantal: taken.length, taken };

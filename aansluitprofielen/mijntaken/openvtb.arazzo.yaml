@@ -21,13 +21,12 @@ info:
       status niet_uitgevoerd, afgebroken -> status geannuleerd
       einddatumHandelingsTermijn   -> deadline
       isGerelateerdAan[0].urn      -> context.urn
-      taakSoort urltaak            -> uitvoering.type extern,
-                                      uitvoering.canonicalUrl = details.uitvraagLink
-      taakSoort betaaltaak         -> uitvoering.type betaling; Open VTB levert geen
-                                      betaallink, de adapter moet die maken
-      taakSoort formuliertaak      -> uitvoering.type formulier; Open VTB levert geen
-                                      link, de adapter moet die maken (de
-                                      formulierDefinitie blijft bij de formulierendienst)
+      details.uitvraagLink         -> canonicalUrl (alleen bij taakSoort urltaak)
+      taakSoort betaaltaak, formuliertaak
+                                   -> Open VTB levert geen link; de adapter maakt de
+                                      canonicalUrl (betaalgegevens en formulierDefinitie
+                                      blijven bij de betaal- of formulierendienst)
+      taakSoort                    -> niet in MijnTaken: er is geen taaktype
       isToegewezenAan              -> niet in MijnTaken: de burger komt uit het token
 
     Let op: Open VTB autoriseert per applicatie (`Authorization: Token ...`), niet per
