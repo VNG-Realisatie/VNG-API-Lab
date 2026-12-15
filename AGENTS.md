@@ -4,18 +4,21 @@ Quick orientation for AI agents working on this repo.
 
 ## Huisregels (lees dit eerst)
 
-Deze regels worden in CI afgedwongen door `scripts/check-versions.mjs`. Een PR die ze breekt, faalt.
+Regel 1, 2, 3 en 5 worden in CI afgedwongen door `scripts/check-versions.mjs`. Een PR die ze breekt, faalt.
 
 1. **Benoemde versies zijn onveranderlijk.** Bestanden als `apis/rest/*/v0.2.0.yaml`, `schemas/*/v0.0.1.json` en `patterns/*/v0.0.1.yaml` wijzig, hernoem of verwijder je nooit. Elke wijziging gaat naar `next.yaml` of `next.json` in dezelfde map. Bestaat er nog geen `next`, kopieer dan de laatste versie.
 2. **Geimporteerde registers bewerk je niet.** Mappen onder `apis/rest/` die beginnen met `zgw-`, `haalcentraal-`, `openvtb-`, `openobject-`, `openproduct-`, `openklant-` of `openplan-` zijn ongewijzigde kopieen van bestaande API's. Een nieuwe bronversie is een nieuw bestand. Een fout in zo'n spec meld je bij de bron.
 3. **Een benoemde versie verwijst nooit naar `next`.** Alleen `next`-bestanden mogen naar andere `next`-bestanden verwijzen.
 4. **Werkgroep-ontwerpen wijzig je alleen in overleg.** MijnAgenda (`apis/rest/agenda`) en MijnZaken (`apis/rest/zaken`) hebben een werkgroep als eigenaar. Geef feedback via een issue, of stem de wijziging eerst af.
-5. **Een PR heeft een soort.** Imports, specwijzigingen en demo-code (`mijnoverheid/`, `docs/src/`) gaan in aparte PR's. Grote, gemengde PR's blokkeren alle andere.
+5. **Elke wijziging aan `next` staat in de changelog.** Schrijf in `CHANGELOG.md` in dezelfde map, onder `## Nog niet uitgebracht`, in een regel en in gewone taal wat er verandert (geen commitbericht, maar wat een lezer van de spec moet weten). Bestaat de changelog nog niet, maak hem aan. Alleen een typfout of opmaak mag zonder; dan krijgt de PR het label `geen-changelog`.
+6. **Stel een release voor.** Staan er onder `Nog niet uitgebracht` wijzigingen die in een werkgroep of PR zijn afgesproken, noem dan in je antwoord dat een release kan (`pnpm release <map>`) en welke afhankelijkheden eerst moeten (`--dry-run` laat dat zien). Breng niet zelf uit zonder dat iemand erom vraagt.
+7. **Verwijs naar benoemde versies.** In issues, PR-teksten en werkgroepstukken link je naar `vX.Y.Z`, niet naar `next`. Alleen `next`-bestanden verwijzen naar andere `next`-bestanden.
+8. **Een PR heeft een soort.** Imports, specwijzigingen en demo-code (`mijnoverheid/`, `docs/src/`) gaan in aparte PR's. Grote, gemengde PR's blokkeren alle andere.
 
 Controleer lokaal voor je pusht:
 
 ```bash
-pnpm check           # versiebewaker, $ref-check, schema's, links
+pnpm check           # versiebewaker (ook changelog bij next), $ref-check, schema's, links
 pnpm lint            # Spectral: Mijn-API's in next streng, de rest alleen fouten
 pnpm lint:patronen   # Spectral op de patronen (in een OpenAPI-wrapper)
 ```

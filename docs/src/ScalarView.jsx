@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import yaml from "js-yaml";
 import ResourceTopBar from "./ResourceTopBar";
+import VersionNotice from "./VersionNotice";
 
 function getSchemaUrl(url) {
   if (/^https?:\/\//.test(url)) return url;
@@ -134,9 +135,9 @@ export default function ScalarView({ url, portalData, navigate }) {
   const respecPdf = `/docs/respec/${respecBaseName}.pdf`;
   const fallbackTitle = respecBaseName || url.split("/").pop()?.replace(/\.(json|yaml|yml)$/, "");
   const apiTitle = spec?.info?.title || apiEntry?.title || fallbackTitle;
-  const versionLabel = currentVersion?.version || spec?.info?.version || "current";
+  const versionLabel = currentVersion?.label || currentVersion?.version || spec?.info?.version || "current";
   const apiVersions = (apiEntry?.versions || [{ version: versionLabel, url }]).map((version) => ({
-    label: version.version,
+    label: version.label || version.version,
     value: version.url,
   }));
   const pathExample = useMemo(() => getFirstPathExample(spec), [spec]);
@@ -291,6 +292,13 @@ export default function ScalarView({ url, portalData, navigate }) {
           </button>
           </>
         }
+      />
+      <VersionNotice
+        versions={apiEntry?.versions}
+        current={currentVersion}
+        changelog={apiEntry?.changelog}
+        onOpen={(value) => navigate(`url=${value}`)}
+        onOpenDoc={(doc) => navigate(`doc=${doc}`)}
       />
       {isTestDialogOpen && (
         <div className="api-dialog-backdrop" onMouseDown={() => setIsTestDialogOpen(false)}>

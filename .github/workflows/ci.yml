@@ -7,6 +7,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    # labeled/unlabeled: een uitzonderingslabel (versie-uitzondering,
+    # geen-changelog) werkt meteen, zonder nieuwe push.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -37,6 +40,9 @@ jobs:
           # Het label `versie-uitzondering` staat een bewuste wijziging aan een
           # beschermd bestand toe. De wijziging blijft zichtbaar in de log.
           ALLOW_PROTECTED_CHANGES: ${{ contains(github.event.pull_request.labels.*.name, 'versie-uitzondering') && '1' || '0' }}
+          # Het label `geen-changelog` staat een wijziging aan next zonder
+          # regel in CHANGELOG.md toe (typfout, opmaak).
+          ALLOW_NO_CHANGELOG: ${{ contains(github.event.pull_request.labels.*.name, 'geen-changelog') && '1' || '0' }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             node scripts/check-versions.mjs --base "origin/${{ github.base_ref }}"

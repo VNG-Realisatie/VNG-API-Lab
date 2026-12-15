@@ -17,6 +17,8 @@
 
 ## Checklist
 - [ ] Ik heb geen benoemde versie (`vX.Y.Z`) gewijzigd, hernoemd of verwijderd.
+- [ ] Wijzigt dit een `next`? Dan staat het in de `CHANGELOG.md` van die map, onder "Nog niet uitgebracht".
+- [ ] Legt dit een afspraak vast? Overweeg een release (`pnpm release <map>`), zodat anderen naar een vaste versie kunnen verwijzen.
 - [ ] Ik heb geen geimporteerd register (`zgw-`, `open*-`, `haalcentraal-`) bewerkt.
 - [ ] Raakt dit een werkgroep-ontwerp (MijnAgenda, MijnZaken)? Dan is het afgestemd met de werkgroep.
 - [ ] `pnpm lint` en `pnpm check` slagen lokaal.

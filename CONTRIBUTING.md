@@ -50,11 +50,18 @@ Een patroon zonder onderliggende ADR benoemt zijn herkomst in `patterns/<naam>/h
 
 ### 4. Versiebeheer en het "next" patroon
 
-Een benoemde versie (`v0.2.1.yaml`, `v0.0.1.json`) is een gepubliceerd contract en **onveranderlijk**: niet wijzigen, hernoemen of verwijderen. Alle ontwikkeling gebeurt in `next`:
+Een benoemde versie (`v0.2.1.yaml`, `v0.0.1.json`) is een gepubliceerd contract en **onveranderlijk**: niet wijzigen, hernoemen of verwijderen. Alle ontwikkeling gebeurt in `next`. Omdat `next` blijft veranderen, gelden drie afspraken:
 
-- Als er nog geen `next` versie is, maak een kopie van de laatste versie (bijv. `v0.2.1.yaml` -> `next.yaml`).
-- De documentatie portal bepaalt de getoonde versie op basis van de **bestandsnaam**. Daardoor is `next.yaml` als concept/ontwikkelversie beschikbaar in de dropdown, maar **niet** de default voor gebruikers.
-- Een release doe je met `pnpm release <map> <X.Y.Z>`, bijvoorbeeld `pnpm release apis/rest/gesprekken 0.4.0`. Het script kopieert `next` naar `v0.4.0.yaml`, zet `info.version` en zet alle verwijzingen naar `next`-bestanden vast op benoemde versies. Verwijst `next` naar een patroon of schema dat zelf nog niet is uitgebracht, dan zegt het script welke je eerst moet uitbrengen. Met `--dry-run` zie je vooraf wat er gebeurt.
+- **Verwijs naar een benoemde versie.** In werkgroepen, issues en implementaties link je naar `v0.4.0`, niet naar `next`. Die link blijft kloppen. `next` is voor wie aan de spec schrijft.
+- **Elke wijziging aan `next` krijgt een regel in `CHANGELOG.md`** in dezelfde map, onder `## Nog niet uitgebracht`: in gewone taal wat er verandert, zodat iemand die vorige week keek het verschil ziet. De versiebewaker faalt anders. Voor een typfout of opmaak zonder inhoudelijke wijziging geef je de PR het label `geen-changelog`.
+- **Breng vaak uit.** Is er iets afgesproken (in een werkgroep, of een gemergede PR die een keuze vastlegt), breng dan een versie uit, ook als die klein is. Een versienummer is goedkoop; verwarring over `next` niet.
+
+Werkwijze:
+
+- Als er nog geen `next` versie is, maak een kopie van de laatste versie (bijv. `v0.2.1.yaml` -> `next.yaml`) en een `CHANGELOG.md` met een sectie `## Nog niet uitgebracht`.
+- `info.version` in `next` is `next`, of de versie die het gaat worden (bijv. `"0.4.0"`). Dat nummer moet hoger zijn dan de laatste benoemde versie. De portal toont het als "next (wordt 0.4.0)".
+- De portal toont bij `next` een melding: dat het een werkversie is, de changelog-regels sinds de laatste benoemde versie en een technisch verschil (endpoints en schema's nieuw, gewijzigd, vervallen). Standaard opent de portal de nieuwste benoemde versie.
+- Een release doe je met `pnpm release <map> [X.Y.Z]`, bijvoorbeeld `pnpm release apis/rest/gesprekken 0.4.0`. Zonder nummer neemt het script de geplande versie uit `info.version`. Het script kopieert `next` naar `v0.4.0.yaml`, zet `info.version`, zet alle verwijzingen naar `next`-bestanden vast op benoemde versies, maakt van `Nog niet uitgebracht` de kop `## 0.4.0 (datum)` en zet `info.version` in `next` terug op `next`. Verwijst `next` naar een patroon of schema dat zelf nog niet is uitgebracht, dan zegt het script welke je eerst moet uitbrengen. Staat er niets onder `Nog niet uitgebracht`, dan stopt het. Met `--dry-run` zie je vooraf wat er gebeurt.
 - Een benoemde versie verwijst nooit naar een `next`-bestand.
 
 ### 5. Geimporteerde registers
@@ -63,12 +70,13 @@ Mappen onder `apis/rest/` met een pakketnaam ervoor (`zgw-`, `haalcentraal-`, `o
 
 ### 6. De versiebewaker
 
-`scripts/check-versions.mjs` dwingt 4 en 5 af in CI. Moet een beschermd bestand bij hoge uitzondering toch wijzigen (bijvoorbeeld een beschadigde import), geef de PR dan het label `versie-uitzondering` en leg in de beschrijving uit waarom.
+`scripts/check-versions.mjs` dwingt 4 en 5 af in CI. Moet een beschermd bestand bij hoge uitzondering toch wijzigen (bijvoorbeeld een beschadigde import), geef de PR dan het label `versie-uitzondering` en leg in de beschrijving uit waarom. Een wijziging aan `next` zonder changelogregel kan alleen met het label `geen-changelog`.
 
 ## Definition of Done
 
 Een bijdrage is pas 'klaar' als:
 
 - [ ] Alle CI-checks groen zijn (versiebewaker, Spectral, build, aansluitprofielen).
+- [ ] Een wijziging aan `next` staat in de `CHANGELOG.md` van die map.
 - [ ] Er, waar van toepassing, is verwezen naar een issue.
 - [ ] Nieuwe patronen zijn gedocumenteerd: genoemd in een ADR (`- **Bouwblok:**`) of voorzien van `herkomst.md`.

@@ -3,6 +3,7 @@ const path = require("path");
 const fg = require("fast-glob");
 const yaml = require("js-yaml");
 const crypto = require("crypto");
+const versies = require("./lib/versies.cjs");
 
 // Recursively resolve all $ref in a parsed object, relative to baseDir
 function resolveRefs(obj, baseDir, visited = new Set()) {
@@ -118,6 +119,64 @@ function extractIntroDescription(content) {
   return paragraphs[0] || "";
 }
 
+// Versie-informatie voor de portal: changelog, en bij `next` wat er anders is
+// dan de laatste benoemde versie. Zo hoeft een lezer niet te raden of `next`
+// sinds vorige week veranderd is.
+function loadDoc(file) {
+  const text = fs.readFileSync(file, "utf8");
+  return file.endsWith(".json") ? JSON.parse(text) : yaml.load(text);
+}
+
+function addVersieInfo(group, dir, fileOf, cache) {
+  let changed = false;
+  const changelogPath = path.join(dir, versies.CHANGELOG);
+  let changelogText = null;
+  if (fs.existsSync(changelogPath)) {
+    changelogText = fs.readFileSync(changelogPath, "utf8");
+    group.changelog = changelogPath.replace(/\\/g, "/");
+    if (!isCacheValid(changelogPath, changelogText, cache)) {
+      changed = true;
+      updateCache(changelogPath, changelogText, cache);
+    }
+  }
+
+  const named = versies.namedVersions(dir);
+  const latest = named[named.length - 1];
+  const latestEntry = latest && group.versions.find((v) => path.basename(fileOf(v)) === latest.file);
+
+  for (const entry of group.versions) {
+    const file = fileOf(entry);
+    const base = path.basename(file);
+    if (latest && base === latest.file) entry.nieuwste = true;
+    if (!versies.NEXT.test(base)) continue;
+
+    let gepland = null;
+    let verschil = null;
+    try {
+      const nextDoc = loadDoc(file);
+      const declared = nextDoc?.info?.version;
+      if (declared && versies.parseSemver(declared)) gepland = String(declared).replace(/^v/, "");
+      if (latest) {
+        const oud = resolveRefs(loadDoc(path.join(dir, latest.file)), path.resolve(dir));
+        const nieuw = resolveRefs(nextDoc, path.resolve(dir));
+        verschil = versies.summarizeDiff(oud, nieuw);
+      }
+    } catch (e) {
+      console.warn(`⚠️ Kon verschil voor ${file} niet bepalen: ${e.message}`);
+    }
+
+    entry.label = gepland ? `next (wordt ${gepland})` : "next (werkversie)";
+    entry.werkversie = {
+      basis: latest ? `v${latest.version}` : null,
+      basisWaarde: latestEntry ? latestEntry.url || latestEntry.path : null,
+      gepland,
+      ongepubliceerd: changelogText ? versies.unreleased(changelogText) : null,
+      verschil,
+    };
+  }
+  return changed;
+}
+
 async function generatePortalData() {
   console.log("🔍 Bezig met het scannen van de repository voor API data...");
 
@@ -222,6 +281,7 @@ async function generatePortalData() {
         .map((d) => ({ title: d.title, doc: d.doc }));
     }
 
+    if (addVersieInfo(group, apiDir, (v) => v.sourceUrl.replace(/^\//, ""), cache)) hasChanges = true;
     data.apis.push(group);
   }
 
@@ -260,8 +320,9 @@ async function generatePortalData() {
     }
   }
 
-  for (const group of Object.values(schemaGroups)) {
+  for (const [schemaDir, group] of Object.entries(schemaGroups)) {
     group.versions.sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }));
+    if (addVersieInfo(group, schemaDir, (v) => v.path, cache)) hasChanges = true;
     data.schemas.push(group);
   }
 
@@ -300,8 +361,9 @@ async function generatePortalData() {
     }
   }
 
-  for (const group of Object.values(patternGroups)) {
+  for (const [patternDir, group] of Object.entries(patternGroups)) {
     group.versions.sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }));
+    if (addVersieInfo(group, patternDir, (v) => v.path, cache)) hasChanges = true;
     data.patterns.push(group);
   }
 

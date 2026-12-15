@@ -4,6 +4,9 @@
 //   1. Een benoemde versie (vX.Y.Z) is onveranderlijk. Wijzigingen gaan naar `next`.
 //   2. Een geimporteerd register (zgw-, open*-, haalcentraal-) wordt niet bewerkt.
 //      Een nieuwe versie van de bron is een nieuw bestand.
+//   3. Wie `next` wijzigt, schrijft in CHANGELOG.md (zelfde map) onder
+//      "Nog niet uitgebracht" wat er verandert. Zo ziet een lezer wat er in de
+//      werkversie anders is dan in de laatste benoemde versie.
 //
 // Twee soorten controles:
 //   - statisch (altijd): een benoemde versie verwijst nooit naar een `next`-bestand,
@@ -17,6 +20,8 @@
 //
 // Bewust afwijken (bijvoorbeeld een kapotte import vervangen) kan met
 // ALLOW_PROTECTED_CHANGES=1. In CI zet het label `versie-uitzondering` die variabele.
+// Een wijziging aan next zonder changelogregel (een typfout, opmaak) kan met
+// ALLOW_NO_CHANGELOG=1; in CI zet het label `geen-changelog` die variabele.
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -26,6 +31,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const yaml = require("js-yaml");
 const fg = require("fast-glob");
+const versies = require("./lib/versies.cjs");
 
 const ROOTS = ["apis", "schemas", "patterns"];
 const VERSIONED = /^v?(\d+\.\d+\.\d+)\.(ya?ml|json|xmi)$/;
@@ -103,6 +109,71 @@ function staticChecks() {
       }
     }
   }
+  errors.push(...nextChecks(files));
+  return errors;
+}
+
+// Elke map met een next (behalve imports) heeft een changelog, en next noemt
+// als versie "next" of de versie die het gaat worden.
+function nextChecks(files) {
+  const errors = [];
+  for (const file of files) {
+    if (!versies.NEXT.test(path.basename(file)) || isProtected(file)) continue;
+    const dir = path.dirname(file);
+    const changelog = path.join(dir, versies.CHANGELOG);
+    if (!fs.existsSync(changelog)) {
+      errors.push(`${dir}: heeft een next maar geen ${versies.CHANGELOG}. Maak er een met een sectie "## ${versies.ONGEPUBLICEERD}".`);
+    } else if (versies.unreleased(fs.readFileSync(changelog, "utf8")) === null) {
+      errors.push(`${changelog}: de sectie "## ${versies.ONGEPUBLICEERD}" ontbreekt.`);
+    }
+    let declared;
+    try {
+      declared = load(file)?.info?.version;
+    } catch {
+      continue; // leesfouten meldt check-refs
+    }
+    if (declared === undefined || String(declared) === "next") continue;
+    const planned = versies.parseSemver(declared);
+    const latest = versies.namedVersions(dir).pop();
+    if (!planned) {
+      errors.push(`${file}: info.version is "${declared}". Gebruik "next", of de versie die dit wordt (X.Y.Z).`);
+    } else if (latest && versies.cmp(planned, latest.v) <= 0) {
+      errors.push(`${file}: info.version "${declared}" is niet hoger dan de laatste benoemde versie (${latest.file}). Gebruik "next" of een hoger nummer.`);
+    }
+  }
+  return errors;
+}
+
+function gitShow(base, file) {
+  try {
+    return execFileSync("git", ["show", `${base}:${file}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  } catch {
+    return null;
+  }
+}
+
+// Een gewijzigde next vraagt om een gewijzigde "Nog niet uitgebracht".
+function changelogChecks(base) {
+  let out;
+  try {
+    const mergeBase = execFileSync("git", ["merge-base", base, "HEAD"], { encoding: "utf8" }).trim();
+    out = execFileSync("git", ["diff", "--name-status", `${mergeBase}`, "HEAD", "--", ...ROOTS], { encoding: "utf8" });
+    base = mergeBase;
+  } catch (e) {
+    return [`git diff tegen ${base} mislukt: ${e.message.split("\n")[0]}`];
+  }
+  const errors = [];
+  for (const line of out.split("\n").filter(Boolean)) {
+    const [status, file] = line.split("\t");
+    if (!["A", "M"].includes(status[0]) || !versies.NEXT.test(path.basename(file)) || isProtected(file)) continue;
+    const changelog = path.join(path.dirname(file), versies.CHANGELOG);
+    if (!fs.existsSync(changelog)) continue; // statische check meldt dit al
+    const before = gitShow(base, changelog);
+    const now = versies.unreleased(fs.readFileSync(changelog, "utf8"));
+    if (before !== null && versies.unreleased(before) === now) {
+      errors.push(`${file}: gewijzigd, maar ${changelog} zegt er niets over. Schrijf onder "## ${versies.ONGEPUBLICEERD}" in een regel wat er verandert.`);
+    }
+  }
   return errors;
 }
 
@@ -144,6 +215,13 @@ function main() {
       diffErrors.forEach((e) => console.warn(`  - ${e}`));
       diffErrors = [];
     }
+    let clErrors = changelogChecks(base);
+    if (clErrors.length && process.env.ALLOW_NO_CHANGELOG === "1") {
+      console.warn("Uitzondering actief (ALLOW_NO_CHANGELOG=1). Wijzigingen aan next zonder changelogregel:");
+      clErrors.forEach((e) => console.warn(`  - ${e}`));
+      clErrors = [];
+    }
+    diffErrors.push(...clErrors);
   }
 
   const all = [...errors, ...diffErrors];
