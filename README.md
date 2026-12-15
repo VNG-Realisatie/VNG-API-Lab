@@ -7,7 +7,7 @@
 Deze repository bevat de API-standaarden, gedeelde schemas en patronen van het VNG API lab.
 
 Bekijk op [vng-api-lab.netlify.app](https://vng-api-lab.netlify.app).
-Issues / suggesties / verbeteringen op [Github Issues](https://github.com/VNG-Realisatie/Interactie-APIs/issues).
+Issues / suggesties / verbeteringen op [Github Issues](https://github.com/VNG-Realisatie/VNG-API-Lab/issues).
 
 ## MijnOverheid demo
 
@@ -32,12 +32,21 @@ Dit project is nog in ontwikkeling, de API's en schema's vertegenwoordigen nog g
 
 ## Structuur
 
-- `apis/`: API-definities.
-  - `rest/`: OpenAPI (OAS) specificaties voor RESTful services.
-  - `events/`: AsyncAPI specificaties voor event-driven architecturen.
-- `schemas/`: Gedeelde JSON-schemas voor data-objecten, onafhankelijk versied.
-  - `[object]/[semver].json`: Expliciete versiebeheer (bijv. `adres/0.0.1.json`).
-- `patterns/`: Herbruikbare API-fragmenten (bijv. paginering).
+- `apis/rest/`: OpenAPI-specificaties. Mijn-API's en as-is imports van bestaande registers (zie hieronder).
+- `schemas/`: Gedeelde JSON-schemas, per onderwerp een map met `vX.Y.Z.json` en eventueel `next.json`.
+- `patterns/`: Herbruikbare OpenAPI-fragmenten (paginering, events, webhooks, ...).
+- `aansluitprofielen/`: Arazzo-profielen met runner en referentieservers: de uitvoerbare conformancetests.
+- `architecture/`: Referentiearchitectuur en ADR's (`architecture/adr/`).
+- `services/`: Beschrijving per service (MijnZaken, MijnTaken, ...).
+- `docs/`: Broncode van het portaal en algemene uitleg. `docs/respec/` en `docs/bundled/` worden gegenereerd en staan niet in git.
+- `mijnoverheid/`: MijnOverheid demo-app (React, NLDS-ARK).
+- `scripts/`: Generatoren, mocks en de controles die CI draait.
+
+### Versies: benoemd en `next`
+
+Een benoemde versie (`v0.2.0.yaml`) is onveranderlijk. Alle wijzigingen gaan naar `next` in dezelfde map.
+CI dwingt dit af met `scripts/check-versions.mjs`; lokaal draai je `pnpm check`. De volledige regels staan in
+[AGENTS.md](AGENTS.md) en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Twee soorten API's
 
@@ -48,10 +57,6 @@ Dit project is nog in ontwikkeling, de API's en schema's vertegenwoordigen nog g
 
 Een aansluitprofiel (`aansluitprofielen/`) verbindt de twee: het laat zien hoe een bestaand register
 een Mijn-API invult, en wat er dan nog ontbreekt.
-- `docs/`: Governance, Design Principes en Architectural Decision Records (ADRs).
-  - `respec/`: Automatisch gegenereerde ReSpec HTML specificaties en PDF versies hiervan.
-- `mijnoverheid/`: MijnOverheid demo-app (React, NLDS-ARK).
-- `archive/`: Gearchiveerde versies (zie [Sunsetting Policy](docs/governance/sunsetting.md)).
 
 ## Governance & Bijdragen
 
@@ -92,14 +97,15 @@ Om de API-specificaties lokaal te bekijken of te testen:
    pnpm run respec
    ```
 
-4. **Linter uitvoeren** (Optioneel):
-   Controleer of je wijzigingen voldoen aan de Nederlandse API-strategie:
+4. **Controles uitvoeren** (dezelfde als in CI):
 
    ```bash
-   pnpm run lint
+   pnpm check                    # versiebewaker: benoemde versies en imports
+   pnpm lint                     # Spectral
+   pnpm test:aansluitprofielen   # conformancetests
    ```
 
-De officiële API-specificaties zijn te bekijken via het [VNG API lab portaal](https://vng-realisatie.github.io/Interactie-APIs/).
+De API-specificaties zijn te bekijken via het [VNG API lab portaal](https://vng-api-lab.netlify.app).
 
 ## Hosting
 
@@ -110,7 +116,7 @@ De officiële API-specificaties zijn te bekijken via het [VNG API lab portaal](h
 
 De mock-gateway (`scripts/mock-all.js`) draait in een container op basis van de `Dockerfile` en `fly.toml` in deze repo.
 
-Deploys zijn geautomatiseerd via GitHub Actions: elke push naar `main` triggert `.github/workflows/fly-deploy.yml` (vereist het secret `FLY_API_TOKEN`).
+Deploys zijn geautomatiseerd via GitHub Actions: `.github/workflows/fly-deploy.yml` deployt zodra de CI op `main` is geslaagd (vereist het secret `FLY_API_TOKEN`).
 
 Handmatig deployen kan ook:
 

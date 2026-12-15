@@ -1,0 +1,9 @@
+# Ruleset voor patronen in hun OpenAPI-wrapper (zie scripts/check-patterns.mjs).
+# Een patroon is een verzameling losse componenten: regels die een complete API
+# veronderstellen (servers, tags, gebruikte componenten) staan uit.
+extends: spectral:oas
+rules:
+  oas3-api-servers: off
+  oas3-unused-component: off
+  info-contact: off
+  openapi-tags: off

@@ -3,6 +3,7 @@
 - **Status:** Voorgesteld
 - **Datum:** 2026-07-30
 - **Context:** [ADR-0004](./0004-ingest-cloudevents-push.md) schrijft voor dat bronnen data aanleveren door CloudEvents te POSTen. Dat besluit is genomen voor de burger-keten. De vraag is of het ook geldt wanneer de gegevens openbaar zijn en er geen burger aan hangt.
+- **Bouwblok:** [`patterns/sync-feed`](../../patterns/sync-feed/next.yaml)
 
 ## Context
 

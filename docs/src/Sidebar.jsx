@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import vngLogo from "./vng-logo.svg";
 
-const issuesUrl = "https://github.com/VNG-Realisatie/Interactie-APIs/issues";
+const issuesUrl = "https://github.com/VNG-Realisatie/VNG-API-Lab/issues";
 
 export default function Sidebar({ data, params, navigate }) {
   // Op smalle schermen klapt het menu in; de knop is alleen daar zichtbaar.

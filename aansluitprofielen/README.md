@@ -76,8 +76,10 @@ pnpm test:aansluitprofielen
 
 Dit draait [`run.mjs`](run.mjs): de runner start de referentieservers, wacht tot ze luisteren
 en draait elk doel uit [`doelen.yaml`](doelen.yaml) met Redocly Respect (CLI 2.57.0, als
-devDependency vastgezet). Het rapport komt in [`results/rapport.md`](results/rapport.md) en
-`results/rapport.json`, de ruwe Respect-uitvoer in `results/raw/` (niet in git). De exitcode
+devDependency vastgezet). Het rapport komt in `results/rapport.md` en
+`results/rapport.json`, de ruwe Respect-uitvoer in `results/raw/`. De map `results/` staat
+niet in git: het rapport wordt bij elke run opnieuw gemaakt, en de portaalbuild maakt het
+zelf (`pnpm rapport`). De exitcode
 is alleen 1 bij een onverwachte fout. CI draait hetzelfde en zet het rapport in de
 samenvatting van de run en als artifact.
 
@@ -128,7 +130,8 @@ Eén workflow los draaien kan met Respect zelf:
 
 ## Resultaten (26 oktober 2026)
 
-Tegen de referentieservers, uit [`results/rapport.md`](results/rapport.md):
+Tegen de referentieservers. De actuele cijfers staan in de samenvatting van de laatste
+CI-run op main en in het portaal bij elk profiel; deze tabel is een momentopname:
 
 | Doel | Bron | Gedrag | Strikt |
 |---|---|---|---|

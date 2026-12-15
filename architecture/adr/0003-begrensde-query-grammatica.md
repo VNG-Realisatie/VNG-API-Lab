@@ -3,6 +3,7 @@
 - **Status:** Voorgesteld
 - **Datum:** 2026-06-16
 - **Context:** Uitwerking van het "Query endpoint" uit [generieke-api-strategie.md](../generieke-api-strategie.md).
+- **Bouwblok:** [`patterns/sync-feed`](../../patterns/sync-feed/next.yaml) (de cursor-paginering die deze ADR voorschrijft), [`patterns/query`](../../patterns/query/next.yaml) (schets)
 
 ## Context
 

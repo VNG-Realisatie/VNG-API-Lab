@@ -18,7 +18,7 @@ export default function HomeView({ data, navigate }) {
           lineHeight: "1.6",
         }}
       >
-        Deze website en <a href="https://github.com/vng-realisatie/interactie-apis">repository</a>{" "}
+        Deze website en <a href="https://github.com/VNG-Realisatie/VNG-API-Lab">repository</a>{" "}
         zijn er om de verschillende API's van VNG samen te presenteren en te harmoniseren.
       </p>
 

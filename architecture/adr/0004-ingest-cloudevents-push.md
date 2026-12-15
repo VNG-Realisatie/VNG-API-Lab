@@ -3,6 +3,7 @@
 - **Status:** Voorgesteld
 - **Datum:** 2026-06-16
 - **Context:** Hoe leveranciers data leveren; uitwerking van het sync-probleem uit [generieke-api-strategie.md](../generieke-api-strategie.md).
+- **Bouwblok:** [`schemas/events`](../../schemas/events/v0.0.1.json)
 
 ## Context
 

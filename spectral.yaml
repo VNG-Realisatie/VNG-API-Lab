@@ -1,7 +1,7 @@
 extends: spectral:oas
 
 # Smalle uitzonderingen voor bestanden die we niet mogen aanpassen. De regels
-# blijven als warning zichtbaar; alleen de error-severity (die CI breekt) gaat
+# blijven als warning (of hint) zichtbaar; alleen de error-severity (die CI breekt) gaat
 # eraf, en alleen voor deze bestanden.
 overrides:
   # As-is imports van Maykin-registers (Open Klant, Open Plan). De voorbeelden
@@ -25,4 +25,4 @@ overrides:
   - files:
       - "apis/rest/discovery/next.yaml"
     rules:
-      oas3-valid-schema-example: warn
+      oas3-valid-schema-example: hint

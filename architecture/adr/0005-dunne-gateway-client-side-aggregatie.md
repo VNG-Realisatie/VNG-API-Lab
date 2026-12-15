@@ -3,6 +3,7 @@
 - **Status:** Voorgesteld
 - **Datum:** 2026-06-16
 - **Context:** Hoe de burger "alles op één plek" ziet zonder slimme/centrale BFF.
+- **Bouwblok:** [`patterns/federated-auth`](../../patterns/federated-auth/next.yaml)
 
 ## Context
 

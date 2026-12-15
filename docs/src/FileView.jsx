@@ -3,6 +3,7 @@ import { marked } from "marked";
 import yaml from "js-yaml";
 import UmlDiagram from "./UmlDiagram";
 import ResourceTopBar from "./ResourceTopBar";
+import VersionNotice from "./VersionNotice";
 import ArazzoView from "./ArazzoView";
 
 function resolveRefLink(currentPath, refPath) {
@@ -143,10 +144,10 @@ export default function FileView({ path, portalData, navigate }) {
   const resourceVersions = (
     resourceEntry?.entry.versions || [{ version: schema?.version || "current", path }]
   ).map((version) => ({
-    label: version.version,
+    label: version.label || version.version,
     value: version.path,
   }));
-  const versionLabel = currentVersion?.version || resourceVersions[0]?.label || "current";
+  const versionLabel = currentVersion?.label || currentVersion?.version || resourceVersions[0]?.label || "current";
   const resourceKind = resourceEntry?.kind || (isSchema ? "Schema" : isPattern ? "Patroon" : "Bestand");
 
   const breadcrumbText = isSchema ? "Schema's" : isPattern ? "Patronen" : null;
@@ -167,6 +168,15 @@ export default function FileView({ path, portalData, navigate }) {
               Downloaden
             </a>
           }
+        />
+      )}
+      {(isSchema || isPattern) && (
+        <VersionNotice
+          versions={resourceEntry?.entry.versions}
+          current={currentVersion}
+          changelog={resourceEntry?.entry.changelog}
+          onOpen={(value) => navigate(`file=${value}`)}
+          onOpenDoc={(doc) => navigate(`doc=${doc}`)}
         />
       )}
       <div className="view-container">
