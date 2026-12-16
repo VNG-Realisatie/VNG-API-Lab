@@ -7,6 +7,7 @@ import { useChat, SUGGESTIONS, type ChatApi } from "./chat/useChat";
 import { useStickToBottom } from "./chat/useStickToBottom";
 import { useVoice, type VoiceApi } from "./chat/useVoice";
 import { ZaakGesprekken } from "./ZaakGesprekken";
+import { mijnIconen } from "./mijnIconen";
 
 const themes = createListCollection({
   items: [
@@ -173,12 +174,12 @@ const nav: NavItem[] = [
   // MijnServices bovenaan.
   { label: "Home", icon: "icon-grid", key: "home" },
   { label: "Assistent", icon: "icon-chat", key: "assistent" },
-  { label: "Mijn taken", icon: "icon-checks", key: "taken" },
-  { label: "Mijn berichten", icon: "icon-mail", key: "berichten", badge: 9 },
-  { label: "Mijn zaken", icon: "icon-folder", key: "zaken" },
-  { label: "Mijn agenda", icon: "icon-calendar", key: "agenda" },
-  { label: "Mijn plan", icon: "icon-plan", key: "plan" },
-  { label: "Mijn producten", icon: "icon-card", key: "producten" },
+  { label: "Mijn taken", icon: "mijntaken", key: "taken" },
+  { label: "Mijn berichten", icon: "mijnberichten", key: "berichten", badge: 9 },
+  { label: "Mijn zaken", icon: "mijnzaken", key: "zaken" },
+  { label: "Mijn agenda", icon: "mijnagenda", key: "agenda" },
+  { label: "Mijn plan", icon: "mijnplannen", key: "plan" },
+  { label: "Mijn producten", icon: "mijnproducten", key: "producten" },
   // Thematische producten/diensten onderaan, visueel gescheiden.
   { label: "Parkeren", icon: "icon-parking", key: "parkeren", dividerBefore: true },
   { label: "Erfpacht", icon: "icon-building", key: "erfpacht" },
@@ -186,7 +187,7 @@ const nav: NavItem[] = [
   { label: "Belastingzaken", icon: "icon-euro", key: "belastingzaken" },
   { label: "Nabestaandendossier", icon: "icon-clipboard", key: "dossier" },
   { label: "WOZ", icon: "icon-home", key: "woz" },
-  { label: "Mijn gegevens", icon: "icon-user", key: "gegevens" },
+  { label: "Mijn gegevens", icon: "mijngegevens", key: "gegevens" },
 ];
 const labels: Record<string, string> = {
   ...Object.fromEntries(nav.map((n) => [n.key, n.label])),
@@ -664,6 +665,16 @@ const brands: Record<string, Brand> = {
 };
 
 function Icon({ id, className = "icon" }: { id: string; className?: string }) {
+  const mijnIcoon = mijnIconen[id];
+  if (mijnIcoon) {
+    return (
+      <span
+        className={`${className} mijn-icoon`}
+        aria-hidden="true"
+        dangerouslySetInnerHTML={{ __html: mijnIcoon }}
+      />
+    );
+  }
   return (
     <svg className={className} aria-hidden="true">
       <use href={`#${id}`} />

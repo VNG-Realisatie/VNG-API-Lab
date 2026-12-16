@@ -23,7 +23,7 @@ function UmlClassNode({ data }) {
     label.toLowerCase() === "partij" ||
     label.toLowerCase() === "actor" ||
     label.toLowerCase() === "land";
-  const accentColor = isYellow ? "#d97706" : "#1a56db";
+  const accentColor = isYellow ? "#d97706" : "#0078bc";
   const bgColor = isYellow ? "#fef3c7" : "#fff";
 
   return (
@@ -201,10 +201,10 @@ function schemaToUml(schema) {
             target: a.target,
             type: "step",
             label: `${a.direction === "Source -> Destination" ? "►" : ""} ${a.name || ""} ${a.targetCard ? `[${a.targetCard}]` : ""}`,
-            labelStyle: { fontSize: 10, fontWeight: 600, fill: "#1a56db" },
+            labelStyle: { fontSize: 10, fontWeight: 600, fill: "#0078bc" },
             labelBgStyle: { fill: "rgba(255,255,255,0.9)", padding: 2 },
-            markerEnd: { type: MarkerType.ArrowClosed, color: "#1a56db" },
-            style: { stroke: "#1a56db", strokeWidth: 1.5, opacity: 0.6 },
+            markerEnd: { type: MarkerType.ArrowClosed, color: "#0078bc" },
+            style: { stroke: "#0078bc", strokeWidth: 1.5, opacity: 0.6 },
           });
         }
       });

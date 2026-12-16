@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import MijnIcoon from "./MijnIcoon";
 import vngLogo from "./vng-logo.svg";
 
 const issuesUrl = "https://github.com/VNG-Realisatie/Interactie-APIs/issues";
@@ -95,7 +96,12 @@ export default function Sidebar({ data, params, navigate }) {
             <ul>
               {data.services.map((s, i) => (
                 <li key={i} className="api-entry">
-                  <a href={"/?doc=" + s.doc} onClick={(e) => go(e, "doc=" + s.doc)}>
+                  <a
+                    className="nav-service"
+                    href={"/?doc=" + s.doc}
+                    onClick={(e) => go(e, "doc=" + s.doc)}
+                  >
+                    <MijnIcoon naam={s.title} size={20} />
                     {s.title}
                   </a>
                 </li>

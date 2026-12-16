@@ -101,6 +101,15 @@ a.table-row:active,
   stroke-linejoin: round;
   flex: none;
 }
+/* MijnServices-iconen uit brand/: gevulde vormen in de kleur van het thema. */
+.mijn-icoon {
+  display: inline-flex;
+  stroke: none;
+}
+.mijn-icoon svg {
+  width: 100%;
+  height: 100%;
+}
 
 /* --- Herbruikbare labels --------------------------------------------- */
 /* Ronde tel-badge (notificaties, tab-tellers, sectie-tellers). Specifieke
