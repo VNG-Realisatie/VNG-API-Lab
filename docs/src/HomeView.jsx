@@ -8,7 +8,7 @@ export default function HomeView({ data, navigate }) {
 
   return (
     <div className="view-container">
-      <h1>VNG API lab</h1>
+      <h1>MijnServices</h1>
 
       <p
         style={{
@@ -18,11 +18,11 @@ export default function HomeView({ data, navigate }) {
           lineHeight: "1.6",
         }}
       >
-        Deze website en <a href="https://github.com/vng-realisatie/interactie-apis">repository</a>{" "}
+        Deze website en <a href="https://github.com/VNG-Realisatie/VNG-API-Lab">repository</a>{" "}
         zijn er om de verschillende API's van VNG samen te presenteren en te harmoniseren.
       </p>
 
-      <h2>Over het VNG API Lab</h2>
+      <h2>Over deze website</h2>
       <ul style={{ paddingLeft: "20px", lineHeight: "1.8" }}>
         <li>
           <strong>Interactieve API Docs</strong>: Verken API specificaties met de ingebouwde
@@ -30,7 +30,7 @@ export default function HomeView({ data, navigate }) {
         </li>
         <li>
           <strong>Automatisch testen</strong>: Leveranciers kunnen hun eigen implementatie testen
-          tegen de API specs in dit API lab. Druk op "Contract testen" op een API pagina.
+          tegen de API specs op deze website. Druk op "Contract testen" op een API pagina.
         </li>
         <li>
           <strong>Herbruikbare schema's en patronen</strong>: De JSON schema's (datastructuren)
@@ -56,7 +56,7 @@ export default function HomeView({ data, navigate }) {
       <h2>MijnOverheid demo</h2>
       <p style={{ color: "var(--text-muted)", lineHeight: "1.6", marginBottom: "2em" }}>
         Een doorklikbare MijnOverheid-omgeving met taken, zaken, berichten, producten en agenda —
-        live gekoppeld aan de mock-API&apos;s in dit lab. Wissel huisstijl en bekijk API-verzoeken in
+        live gekoppeld aan de mock-API&apos;s op deze website. Wissel huisstijl en bekijk API-verzoeken in
         de inspector. <a href="/mijnoverheid/">Open de demo →</a>
       </p>
 

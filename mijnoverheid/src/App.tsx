@@ -96,7 +96,7 @@ function defaultApiEndpoint(api: string): string {
 }
 
 // Leidt uit een call (/apis/rest/{api}/{versie}/{operatie}) de docs-URL af naar
-// de juiste OpenAPI-spec in het API lab, inclusief Scalar-deeplink naar de
+// de juiste OpenAPI-spec in het MijnServices-portaal, inclusief Scalar-deeplink naar de
 // specifieke operatie: #tag/{tag}/{METHODE}/{operatiepad}. De tag is bij deze
 // API's gelijk aan het eerste pad-segment (Scalar slugificeert naar lowercase).
 // De docs-app draait op de root (/) terwijl MijnOverheid op /mijnoverheid/ staat,
@@ -2409,9 +2409,9 @@ function Footer({ brand }: { brand: Brand }) {
   return (
     <footer className="site-footer">
       <div className="site-footer__notice">
-        <strong>Demo-applicatie.</strong> Deze MijnOverheid-omgeving is een voorbeeld binnen het{" "}
+        <strong>Demo-applicatie.</strong> Deze MijnOverheid-omgeving is een voorbeeld binnen{" "}
         <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer">
-          VNG API lab
+          MijnServices
         </a>
         . De getoonde gegevens zijn fictief.
       </div>
@@ -3671,8 +3671,8 @@ export function App() {
           <a
             href="/"
             className="demo-toolbar__brand"
-            title="Terug naar API lab"
-            aria-label="Terug naar API lab"
+            title="Terug naar MijnServices"
+            aria-label="Terug naar MijnServices"
           >
             <img
               className="demo-toolbar__logo"
@@ -3686,11 +3686,11 @@ export function App() {
           <a
             href="/"
             className="demo-toolbar__btn demo-toolbar__btn--back"
-            title="Terug naar API lab"
-            aria-label="Terug naar API lab"
+            title="Terug naar MijnServices"
+            aria-label="Terug naar MijnServices"
           >
             <Icon id="icon-arrow-left" />
-            <span className="demo-toolbar__btn-text">API lab</span>
+            <span className="demo-toolbar__btn-text">MijnServices</span>
           </a>
           <button
             type="button"

@@ -4,14 +4,14 @@ Quick orientation for AI agents working on this repo.
 
 ## What this repo is
 
-VNG API lab: OpenAPI specs (`apis/`), shared JSON schemas (`schemas/`), reusable patterns (`patterns/`), and a static React portal (`docs/`) that renders them via Scalar + ReSpec.
+MijnServices (formerly VNG API lab): OpenAPI specs (`apis/`), shared JSON schemas (`schemas/`), reusable patterns (`patterns/`), and a static React portal (`docs/`) that renders them via Scalar + ReSpec.
 
 ## Architecture in one diagram
 
 ```
 +----------------------------+        +-------------------------------+
 |  Netlify (static)          |        |  Fly.io (always-on, ams)      |
-|  vng-interactie-apis       |        |  vng-interactie-mocks         |
+|  vng-api-lab               |        |  vng-interactie-mocks         |
 |  - React portal (docs/)    |        |  - Express gateway :4010      |
 |  - Bundled specs           |        |  - 8x Prism procs :5000-5007  |
 |  - ReSpec HTML/PDF         |        |  (one per OpenAPI spec)       |

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import MijnIcoon from "./MijnIcoon";
 import vngLogo from "./vng-logo.svg";
 
-const issuesUrl = "https://github.com/VNG-Realisatie/Interactie-APIs/issues";
+const issuesUrl = "https://github.com/VNG-Realisatie/VNG-API-Lab/issues";
 
 export default function Sidebar({ data, params, navigate }) {
   // Op smalle schermen klapt het menu in; de knop is alleen daar zichtbaar.
@@ -37,7 +37,7 @@ export default function Sidebar({ data, params, navigate }) {
             height="50"
             style={{ height: "32px", width: "auto" }}
           />
-          API lab
+          MijnServices
         </a>
       </h2>
       <button

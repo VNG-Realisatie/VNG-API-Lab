@@ -1,8 +1,8 @@
 # Service beschrijving — MijnProducten
 
-| Repository | Status `next` in dit lab |
+| Repository | Status `next` in deze repository |
 | --- | --- |
-| [Interactie-APIs](https://github.com/VNG-Realisatie/Interactie-APIs/tree/main/apis/rest/producten) | Lab-voorstel, uitgewerkt door het VNG API lab. |
+| [MijnServices](https://github.com/VNG-Realisatie/VNG-API-Lab/tree/main/apis/rest/producten) | Voorstel, uitgewerkt in deze repository. |
 
 Dit document beschrijft de functionele en technische specificaties van de **MijnProducten** service.
 Het dient als servicebeschrijving voor implementatie en integratie van producten binnen een
@@ -146,7 +146,7 @@ Losse BPMN-bestanden:
 - Foutafhandeling: RFC 7807 via [schemas/fout/v0.0.1.json](/?file=schemas/fout/v0.0.1.json)
 - JSON Schema (draft 2020-12) voor producttype-definities
 - [Open Product](https://github.com/maykinmedia/open-product) — afstemming van begrippen en veldnamen;
-  API's in dit lab: [producten v1.7.0](/?url=/docs/bundled/apis_rest_openproduct-producten_v1.7.0.yaml),
+  API's in deze repository: [producten v1.7.0](/?url=/docs/bundled/apis_rest_openproduct-producten_v1.7.0.yaml),
   [producttypen v1.7.0](/?url=/docs/bundled/apis_rest_openproduct-producttypen_v1.7.0.yaml)
 - [UPL — Uniforme Productnamenlijst](https://standaarden.overheid.nl/upl) — via `uniformeProductNaam`
 - [Logius — Samenwerkende Catalogi](https://www.logius.nl/onze-dienstverlening/interactie/samenwerkende-catalogi)

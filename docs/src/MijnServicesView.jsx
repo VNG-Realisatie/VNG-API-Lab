@@ -429,7 +429,7 @@ export default function MijnServicesView({ data, navigate }) {
                   {labService && (
                     <li>
                       <a href={"/?doc=" + labService.doc} onClick={(e) => go(e, "doc=" + labService.doc)}>
-                        Bekijk {labService.title} in het API lab
+                        Bekijk de servicebeschrijving van {labService.title}
                       </a>
                     </li>
                   )}

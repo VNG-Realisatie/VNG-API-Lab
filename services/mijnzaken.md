@@ -1,8 +1,8 @@
 # Service beschrijving — MijnZaken
 
-| Repository | Status `next` in dit lab |
+| Repository | Status `next` in deze repository |
 | --- | --- |
-| [Interactie-APIs](https://github.com/VNG-Realisatie/Interactie-APIs/tree/main/apis/rest/zaken) | Lab-voorstel (VNG API lab), naast de afgesproken subset. Zie [aansluitprofielen](/?doc=aansluitprofielen/README.md). |
+| [MijnServices](https://github.com/VNG-Realisatie/VNG-API-Lab/tree/main/apis/rest/zaken) | Voorstel uit deze repository, naast de afgesproken subset. Zie [aansluitprofielen](/?doc=aansluitprofielen/README.md). |
 
 Dit document beschrijft de functionele en technische richting van **MijnZaken**: het tonen van
 persoonsgebonden zaakinformatie binnen een MijnOmgeving. Het dient als servicebeschrijving in
@@ -21,7 +21,7 @@ herontwerp van een API, maar een afgebakende selectie uit een bestaande standaar
 ## Links
 
 - ZGW API's 1.6 (basis): [GEMMA Zaakgericht werken — standaard](https://vng-realisatie.github.io/gemma-zaken/standaard/)
-- Zaken API 1.6.0 in dit lab (interactief): [Scalar](/?url=/docs/bundled/apis_rest_zgw-zaken_v1.6.0.yaml),
+- Zaken API 1.6.0 in deze repository (interactief): [Scalar](/?url=/docs/bundled/apis_rest_zgw-zaken_v1.6.0.yaml),
   bron: [apis/rest/zgw-zaken/v1.6.0.yaml](/?file=apis/rest/zgw-zaken/v1.6.0.yaml)
 - Documenten API 1.6.0 (documenten bij een zaak): [Scalar](/?url=/docs/bundled/apis_rest_zgw-documenten_v1.6.0.yaml),
   bron: [apis/rest/zgw-documenten/v1.6.0.yaml](/?file=apis/rest/zgw-documenten/v1.6.0.yaml)
