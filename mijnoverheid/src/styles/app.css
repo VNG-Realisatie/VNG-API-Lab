@@ -1649,7 +1649,7 @@ a.table-row:hover .bericht__subject {
 }
 
 /* De terug-knop toont standaard alleen de pijl en klapt op hover/focus uit
-   tot een pill met het label "API lab". Staat ná de base .demo-toolbar__btn
+   tot een pill met het label "MijnServices". Staat ná de base .demo-toolbar__btn
    zodat de breedte-override wint. */
 .demo-toolbar__btn--back {
   width: auto;

@@ -12,14 +12,14 @@ info:
     `.well-known/oauth-authorization-server` (RFC 8414) is dit statische
     deploymentconfiguratie, geen persoonsgegevens.
   contact:
-    name: VNG API Lab
-    url: https://github.com/VNG-Realisatie/vng-api-lab
+    name: MijnServices
+    url: https://github.com/VNG-Realisatie/VNG-API-Lab
 
 servers:
   - url: http://localhost:3000
     description: Lokale burgerportaal-iko gateway (demo)
   - url: http://localhost:4010
-    description: Lokale VNG API Lab-mocks
+    description: Lokale MijnServices-mocks
 
 tags:
   - name: Discovery

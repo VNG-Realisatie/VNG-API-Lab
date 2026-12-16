@@ -94,7 +94,7 @@ function buildDiscoveryManifest(specFiles, origin) {
   resources.sort((a, b) => a.service.localeCompare(b.service));
 
   return {
-    gemeente: "VNG API Lab (mocks)",
+    gemeente: "MijnServices (mocks)",
     generatedAt: new Date().toISOString(),
     resources,
   };

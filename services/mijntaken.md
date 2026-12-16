@@ -1,8 +1,8 @@
 # Service beschrijving — MijnTaken
 
-| Repository | Status `next` in dit lab |
+| Repository | Status `next` in deze repository |
 | --- | --- |
-| [Interactie-APIs](https://github.com/VNG-Realisatie/Interactie-APIs/tree/main/apis/rest/taken) | Lab-voorstel, uitgewerkt door het VNG API lab. |
+| [MijnServices](https://github.com/VNG-Realisatie/VNG-API-Lab/tree/main/apis/rest/taken) | Voorstel, uitgewerkt in deze repository. |
 
 Dit document beschrijft de functionele en technische specificaties van de **MijnTaken** service.
 Het dient als servicebeschrijving en Definition of Done voor implementatie en integratie van
@@ -19,7 +19,7 @@ taken binnen een MijnOmgeving, in lijn met de VNG MijnServices standaarden.
 
 Open VTB ontsluit Verzoeken, Taken en Berichten als aparte API's. Binnen MijnTaken is vooral de
 Taken-API relevant; Verzoeken en Berichten horen bij aanpalende processen maar staan hier ter referentie
-in het lab.
+in deze repository.
 
 - Taken API (interactief): [Scalar](/?url=/docs/bundled/apis_rest_openvtb-taken_v0.2.0.yaml)
 - OpenAPI bron: [apis/rest/openvtb-taken/v0.2.0.yaml](/?file=apis/rest/openvtb-taken/v0.2.0.yaml)
@@ -141,7 +141,7 @@ De presentatie en interactie in de MijnOmgeving volgt bij voorkeur de NL Design 
 - Open VTB (Maykin): [Taken](/?url=/docs/bundled/apis_rest_openvtb-taken_v0.2.0.yaml),
   [Verzoeken](/?url=/docs/bundled/apis_rest_openvtb-verzoeken_v0.2.0.yaml),
   [Berichten](/?url=/docs/bundled/apis_rest_openvtb-berichten_v0.2.0.yaml) — referentie-implementaties
-  in dit lab
+  in deze repository
 
 ## API’s & patronen
 

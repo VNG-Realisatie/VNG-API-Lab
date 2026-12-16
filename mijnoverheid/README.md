@@ -92,7 +92,7 @@ src/App.tsx               MijnOmgeving-shell: Ark UI Select (switcher) + Accordi
 
 ```sh
 pnpm install
-pnpm dev    # http://localhost:5180 — of via het API lab op /mijnoverheid/
+pnpm dev    # http://localhost:5180 — of via het MijnServices-portaal op /mijnoverheid/
 ```
 
 (Node 24 aanbevolen; werkt ook op nieuwere.)

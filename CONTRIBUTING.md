@@ -6,9 +6,9 @@ Welkom! Dit repository is de centrale plek voor API-harmonisatie binnen de Neder
 
 Wil je een API, schema of patroon wijzigen? Gebruik dan GitHub als centrale plek voor afstemming en review:
 
-- Repository: https://github.com/VNG-Realisatie/Interactie-APIs
-- Issues: https://github.com/VNG-Realisatie/Interactie-APIs/issues
-- Pull Requests: https://github.com/VNG-Realisatie/Interactie-APIs/pulls
+- Repository: https://github.com/VNG-Realisatie/VNG-API-Lab
+- Issues: https://github.com/VNG-Realisatie/VNG-API-Lab/issues
+- Pull Requests: https://github.com/VNG-Realisatie/VNG-API-Lab/pulls
 
 Wijzigingsverzoeken starten bij voorkeur als issue. Concrete uitwerkingen en specificatiewijzigingen verlopen via een pull request, zodat review, discussie en besluitvorming zichtbaar blijven.
 

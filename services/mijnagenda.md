@@ -1,8 +1,8 @@
 # Service beschrijving — MijnAgenda
 
-| Repository | Status `next` in dit lab |
+| Repository | Status `next` in deze repository |
 | --- | --- |
-| [MijnAgenda-Respec](https://github.com/VNG-Realisatie/MijnAgenda-Respec) | Werkgroep-ontwerp. Het lab volgt; wijzigingen lopen via de werkgroep. |
+| [MijnAgenda-Respec](https://github.com/VNG-Realisatie/MijnAgenda-Respec) | Werkgroep-ontwerp. Deze repository volgt; wijzigingen lopen via de werkgroep. |
 
 Dit document beschrijft de functionele en technische specificaties van de **MijnAgenda** service:
 het tonen van agenda-afspraken van een inwoner of ondernemer binnen een MijnOmgeving. Het dient
@@ -25,7 +25,7 @@ later moment toegevoegd.
 **Referentie — klantinteracties (Open Klant):**
 
 Afspraken en contactmomenten sluiten aan op het informatiemodel [klantinteracties](https://vng-realisatie.github.io/klantinteracties/).
-In dit lab staat een OpenAPI-referentie voor het bredere klantinteracties-register:
+In deze repository staat een OpenAPI-referentie voor het bredere klantinteracties-register:
 
 - Klantinteracties API (interactief): [Scalar](/?url=/docs/bundled/apis_rest_openklant-klantinteracties_v0.7.0.yaml)
 - OpenAPI bron: [apis/rest/openklant-klantinteracties/v0.7.0.yaml](/?file=apis/rest/openklant-klantinteracties/v0.7.0.yaml)
