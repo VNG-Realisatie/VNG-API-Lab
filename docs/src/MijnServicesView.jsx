@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { marked } from "marked";
+import MijnIcoon from "./MijnIcoon";
+import mijnServicesLogo from "../../brand/logo.svg";
 
 // De uitgeschreven toelichting bij de praatplaat staat als Markdown naast de andere docs.
 const DOC_PATH = "docs/mijnservices-wie-doet-wat.md";
@@ -233,6 +235,7 @@ function Item({ item, selected, filter, onSelect, compact }) {
       aria-controls="ms-detail"
       onClick={() => onSelect(item.id)}
     >
+      {compact && <MijnIcoon naam={item.title} />}
       <span className="ms-item-title">{item.title}</span>
       {item.sub && <span className="ms-item-sub">{item.sub}</span>}
     </button>
@@ -284,6 +287,7 @@ export default function MijnServicesView({ data, navigate }) {
 
   return (
     <div className="view-container ms-view">
+      <img className="mijnservices-logo" src={mijnServicesLogo} alt="" width="112" height="112" />
       <h1>MijnServices: wie doet wat</h1>
       <p className="ms-lead">
         MijnServices zorgt dat de MijnOmgeving en de KCC-applicatie de registers kunnen raadplegen en

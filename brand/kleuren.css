@@ -1,0 +1,11 @@
+/* Huisstijlkleuren van MijnServices. Gemeten uit de promotiekit (logo, iconen en basisoverzicht).
+   Contrast op wit staat erbij: voor tekst is minimaal 4,5:1 nodig. */
+:root {
+  --brand-lichtblauw: #00a1e5; /* logo en iconen. 2,9:1, dus niet voor tekst */
+  --brand-middenblauw: #0078bc; /* links en knoppen. 4,8:1 */
+  --brand-donkerblauw: #143462; /* koppen en tekst op een lichte tint. 12,4:1 */
+  --brand-oranje: #ec5e00; /* notificaties en accenten. 3,4:1, alleen grote tekst */
+  --brand-lichtblauw-tint: #d9f1fb; /* achtergrondvlak */
+  --brand-middenblauw-tint: #e0eff7; /* achtergrondvlak */
+  --brand-oranje-tint: #fdebe0; /* achtergrondvlak */
+}

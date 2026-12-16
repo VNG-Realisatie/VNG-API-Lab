@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { marked } from "marked";
 import BpmnViewer from "bpmn-js/lib/Viewer";
+import MijnIcoon from "./MijnIcoon";
+import mijnServicesLogo from "../../brand/logo.svg";
 
 /** Voegt bovenaan een servicedocument een knop naar de interactieve demo toe. */
 function injectDemoLink(markdown, demoPath) {
@@ -194,6 +196,7 @@ export default function MarkdownView({ path, portalData }) {
           <div className="service-card-grid">
             {items.map((item, i) => (
               <a key={i} className="service-card" href={"/?doc=" + item.doc}>
+                <MijnIcoon naam={item.title} size={40} />
                 <span className="service-card-kicker">MijnService</span>
                 <h3>{item.title}</h3>
                 {item.description && <p>{item.description}</p>}
@@ -271,6 +274,9 @@ export default function MarkdownView({ path, portalData }) {
 
   return (
     <div className="view-container">
+      {path === "docs/services.md" && (
+        <img className="mijnservices-logo" src={mijnServicesLogo} alt="" width="112" height="112" />
+      )}
       <div className="markdown-content" dangerouslySetInnerHTML={{ __html: html }} />
       {renderDataList()}
     </div>

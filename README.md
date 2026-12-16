@@ -1,3 +1,5 @@
+<img src="brand/logo.svg" alt="MijnServices" width="120" align="right">
+
 # VNG API lab
 
 | Eigenaar | Ingevuld door |
@@ -51,6 +53,7 @@ een Mijn-API invult, en wat er dan nog ontbreekt.
 - `docs/`: Governance, Design Principes en Architectural Decision Records (ADRs).
   - `respec/`: Automatisch gegenereerde ReSpec HTML specificaties en PDF versies hiervan.
 - `mijnoverheid/`: MijnOverheid demo-app (React, NLDS-ARK).
+- `brand/`: Logo, iconen en kleuren van MijnServices (zie [brand/README.md](brand/README.md)).
 - `archive/`: Gearchiveerde versies (zie [Sunsetting Policy](docs/governance/sunsetting.md)).
 
 ## Governance & Bijdragen
