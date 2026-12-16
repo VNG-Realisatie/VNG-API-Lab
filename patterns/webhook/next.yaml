@@ -68,6 +68,41 @@ description: |
   **Optionaliteit.** Een implementatie zonder webhooks blijft een geldige
   implementatie van de API; afnemers gebruiken dan `/events` of pollen.
 
+  **Via NRC.** Een bron die al ZGW-notificaties verstuurt, mag de webhooks
+  ook via de Notificaties API (NRC, [`zgw-notificaties`](../../apis/rest/zgw-notificaties/v1.0.0.yaml))
+  laten lopen, als NRC CloudEvents kan bezorgen (voorstel
+  [gemma-zaken#2608](https://github.com/VNG-Realisatie/gemma-zaken/issues/2608):
+  een abonnementtype `Cloudevents` naast `Classic`). Het NRC-abonnement
+  vervangt dan `/abonnementen`; filteren gaat zoals in NRC, op kanaal en
+  kenmerken. Om conform te zijn, geldt:
+
+  - **Hetzelfde event.** NRC bezorgt precies het CloudEvent dat de bron ook
+    op `/events` zou zetten: dezelfde `type`-namen, `subject` en `data` (een
+    JSONCommit, zie `patterns/event-stream`). Dat is `modus: volledig`.
+    Komt `/events` er later bij, dan is er geen tweede formaat.
+  - **Mapping van een NRC-bericht** voor bronnen die (nog) alleen het
+    klassieke bericht hebben:
+
+    | NRC-veld | CloudEvent |
+    |---|---|
+    | `kanaal`, `resource`, `actie` | `type`: `nl.vng.{kanaal}.{resource}.{actie}`, met de handelingsnamen van de API (bijvoorbeeld `nl.vng.gesprekken.gespreksbijdrage.aangemaakt`) |
+    | `hoofdObject` | `subject` |
+    | `resourceUrl` | `data.resourceId` |
+    | `aanmaakdatum` | `time` |
+    | `kenmerken` | extensieattributen, naam in kleine letters (bijvoorbeeld `aanleidingzaak`) |
+    | (bron-API) | `source` |
+    | (geen; NRC 1.0 kent geen notificatie-id) | `id`: de bron kent een unieke id toe, dezelfde als op `/events`; de afnemer ontdubbelt hierop |
+
+    Zonder `resourceData` of `patch` is zo'n bericht een seintje: de afnemer
+    haalt de resource op via `resourceUrl`.
+  - **Geen cursor.** NRC kent geen `sequence` en geen terugspoelen. Een
+    afnemer die een bericht mist, valt terug op opnieuw ophalen via de
+    REST-endpoints. Wie geen bericht mag missen, gebruikt `/events` met
+    `Last-Event-ID`; een bron die beide aanbiedt, zet dezelfde `id` op
+    beide.
+  - **Ondertekening.** NRC gebruikt zijn eigen autorisatie (het veld `auth` van het
+    abonnement gaat mee als `Authorization`-header), niet Standard Webhooks.
+
 parameters:
   AbonnementUuid:
     name: uuid
@@ -169,7 +204,7 @@ schemas:
       sequence:
         type: string
         description: Hoogste cursor in dit seintje.
-        example: "18424"
+        example: "00000000000000018424"
       aantal:
         type: integer
         minimum: 1

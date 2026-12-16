@@ -11,6 +11,7 @@ info:
 
     Dit gepruned document omvat alleen:
     - `GET /gesprekken`: lijst van gesprekken ophalen
+    - `POST /gesprekken/zoek`: gesprekken zoeken op BSN, RSIN of KVK-nummer van een deelnemer
     - `GET /gesprekken/{uuid}`: één gesprek ophalen, met gespreksbijdragen
     - `POST /gesprekken`: gesprek (+ ontvanger(s) + eerste bijdrage) aanmaken
     - `POST /gesprekken/{uuid}/eindigen`: gesprek beëindigen
@@ -91,6 +92,10 @@ info:
     eindigen: `momentEindeGesprek` wordt gezet, `gesprek.beeindigd` volgt en
     het klantcontact ontstaat.
 
+    Een portaal ziet in `automatischSluitenOp` op het gesprek wanneer het
+    automatisch sluit, en in `geslotenDoor` welke deelnemer het heeft
+    beëindigd (`null` bij automatisch sluiten).
+
     ## Automatisch antwoord
 
     Een registratie mag op elke bijdrage van een inwoner automatisch
@@ -132,6 +137,7 @@ info:
     | `gesprekken.aanmaken` | `POST /gesprekken`, `POST /gespreksbijdragen` |
     | `gesprekken.bijwerken` | `POST /gespreksdeelnames`, `POST /gesprekken/{uuid}/eindigen`, `POST /gespreksdeelnames/{uuid}/eindigen`, `POST /gespreksbijdragen/{uuid}/gelezen` |
     | `gesprekken.redigeren` | `POST /gespreksbijdragen/{uuid}/redigeren` |
+    | `gesprekken.persoonsgegevens` | `POST /gesprekken/zoek`, en het lezen van `bsn`, `rsin`, `kvkNummer`, `vestigingsnummer` en `emailadres` van deelnames |
 
     `gesprekken.redigeren` is voor beheer, niet voor deelnemers. Een scope
     geeft geen toegang tot gesprekken waaraan de aanroeper niet mag
@@ -178,7 +184,8 @@ info:
     **Overgang: vertrouwde backend.** Een MijnOmgeving die nu met één
     applicatietoken werkt (ZGW-JWT of `clientCredentials`), mag dat tijdelijk
     blijven doen. Zij filtert dan zelf met `gespreksdeelname__partij` of
-    `gespreksdeelname__actor` (URL's, nooit een BSN) en is zelf
+    `gespreksdeelname__actor` (URL's), of met een BSN, RSIN of KVK-nummer
+    via `POST /gesprekken/zoek` (in de body, nooit in de URL), en is zelf
     verantwoordelijk voor de afscherming. De registratie logt elke opvraag
     met het client-id. Dit is bedoeld voor de pilot; het doel is token
     exchange.
@@ -252,6 +259,7 @@ paths:
 
         Filters op persoonsgegevens zijn hier bewust niet beschikbaar:
         queryparameters belanden in logs, caches en browsergeschiedenis.
+        Zoeken op BSN, RSIN of KVK-nummer gaat via `POST /gesprekken/zoek`.
       tags:
         - Gesprekken
       parameters:
@@ -277,6 +285,17 @@ paths:
           schema:
             type: string
             format: uri
+        - name: ongelezen
+          in: query
+          description: >
+            Met `true` alleen gesprekken waarin de deelnemer uit
+            `gespreksdeelname`, `gespreksdeelname__partij` of
+            `gespreksdeelname__actor` ongelezen bijdragen heeft; met `false`
+            alleen gesprekken zonder. Zonder een van die filters is het
+            antwoord 400. Tel de resultaten voor een totaal, bijvoorbeeld een
+            badge in de MijnOmgeving.
+          schema:
+            type: boolean
         - name: aanvangsmomentGesprek__gte
           in: query
           description: Filter op aanvangsmoment (groter dan of gelijk aan).
@@ -349,6 +368,8 @@ paths:
                         aanvangsmomentGesprek: "2026-07-12T13:30:00+02:00"
                         momentEindeGesprek: null
                         contactmoment: null
+                        automatischSluitenOp: null
+                        geslotenDoor: null
                         gespreksonderwerp: "Vraag over de offerte woningverbetering"
                         aanleidingZaak: "https://zaken.example.com/api/v1/zaken/550e8400-e29b-41d4-a716-446655440000"
                         aanleidingThema: null
@@ -358,16 +379,24 @@ paths:
                         laatsteBijdrage:
                           uuid: "8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c72"
                           url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c72"
+                          volgnummer: 2
                           verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
                           tekstFragment: "Hartelijk dank voor uw bericht. Wij hebben uw vraag in goede orde ontvangen."
                           leveringsmoment: "2026-07-13T09:30:00+02:00"
                           aantalBijlagen: 0
+                        ongelezen:
+                          - gespreksdeelname: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
+                            aantal: 0
+                          - gespreksdeelname: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
+                            aantal: 1
                       - uuid: "6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a52"
                         url: "https://gesprekken.example.com/api/v1/gesprekken/6b1f0c2e-3a4d-4e5f-8a9b-0c1d2e3f4a52"
                         referentie: "2026-GEM-00377"
                         aanvangsmomentGesprek: "2026-06-12T10:00:00+02:00"
                         momentEindeGesprek: "2026-06-15T16:20:00+02:00"
                         contactmoment: "https://klantinteracties.example.com/api/v1/klantcontacten/9e4c3f5b-6d7a-4b8c-9d2e-3f4a5b6c7d81"
+                        automatischSluitenOp: null
+                        geslotenDoor: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
                         gespreksonderwerp: "Afspraak geluidsonderzoek verzetten"
                         aanleidingZaak: "https://zaken.example.com/api/v1/zaken/550e8400-e29b-41d4-a716-446655440000"
                         aanleidingThema: null
@@ -377,10 +406,16 @@ paths:
                         laatsteBijdrage:
                           uuid: "8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c79"
                           url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c79"
+                          volgnummer: 4
                           verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
                           tekstFragment: "De afspraak is verzet naar woensdag 5 januari."
                           leveringsmoment: "2026-06-15T16:15:00+02:00"
                           aantalBijlagen: 0
+                        ongelezen:
+                          - gespreksdeelname: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
+                            aantal: 0
+                          - gespreksdeelname: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
+                            aantal: 0
         "400":
           $ref: '#/components/responses/400'
         "401":
@@ -450,13 +485,61 @@ paths:
       security:
         - bearerAuth: []
 
+  /gesprekken/zoek:
+    post:
+      operationId: gesprekken_zoeken
+      summary: Gesprekken zoeken op identificatie van een deelnemer
+      description: |
+        Zoekt gesprekken op een BSN, RSIN, KVK-nummer of vestigingsnummer van
+        een deelnemer. Bedoeld voor registraties en MijnOmgevingen die
+        (nog) zonder Klantinteracties werken. Het zoekgegeven staat in de
+        body, zodat het niet in logs, caches of browsergeschiedenis belandt.
+        Vereist scope `gesprekken.persoonsgegevens`.
+
+        Antwoordt zoals `GET /gesprekken`, met dezelfde paginering; de
+        `next`-link is een `POST` met dezelfde body en de cursor als
+        parameter. Met token exchange is dit niet nodig: dan volgt de
+        deelnemer uit het token.
+      tags:
+        - Gesprekken
+      parameters:
+        - $ref: '../../../patterns/pagination/next.yaml#/parameters/cursor'
+        - $ref: '../../../patterns/pagination/next.yaml#/parameters/pageSize'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GesprekkenZoekopdracht'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GesprekList'
+        "400":
+          $ref: '#/components/responses/400'
+        "401":
+          $ref: '#/components/responses/401'
+        "403":
+          $ref: '#/components/responses/403'
+        "500":
+          $ref: '#/components/responses/500'
+      security:
+        - bearerAuth: []
+
   /gesprekken/{uuid}:
     get:
       operationId: gesprekken_read
       summary: Gesprek ophalen
       description: >
         Geeft één gesprek terug, inclusief de gespreksbijdragen die tot nu toe
-        aan dit gesprek zijn toegevoegd (chronologisch, oudste eerst).
+        aan dit gesprek zijn toegevoegd, op `volgnummer` (oudste eerst).
+
+        Zonder eventstroom haalt een client met `bijdragen__volgnummer__gt`
+        alleen de bijdragen op die hij nog niet heeft. Een gat in de nummers
+        betekent dat hij iets mist.
       tags:
         - Gesprekken
       parameters:
@@ -467,6 +550,14 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: bijdragen__volgnummer__gt
+          in: query
+          description: >
+            Neem in `gespreksbijdragen` alleen de bijdragen op met een hoger
+            `volgnummer` dan dit. De rest van het gesprek komt volledig mee.
+          schema:
+            type: integer
+            minimum: 0
       responses:
         "200":
           description: OK
@@ -487,6 +578,8 @@ paths:
                     aanvangsmomentGesprek: "2026-07-12T13:30:00+02:00"
                     momentEindeGesprek: null
                     contactmoment: null
+                    automatischSluitenOp: null
+                    geslotenDoor: null
                     gespreksonderwerp: "Vraag over de offerte woningverbetering"
                     aanleidingZaak: "https://zaken.example.com/api/v1/zaken/550e8400-e29b-41d4-a716-446655440000"
                     aanleidingThema: null
@@ -514,9 +607,15 @@ paths:
                         actor: "https://klantinteracties.example.com/api/v1/actoren/3f2a9c1e-0b7d-4e5a-9f1c-2d3e4f5a6b7c"
                         naam: "Gemeente Demodam"
                         namens: null
+                    ongelezen:
+                      - gespreksdeelname: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
+                        aantal: 0
+                      - gespreksdeelname: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
+                        aantal: 1
                     gespreksbijdragen:
                       - uuid: "8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c71"
                         url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c71"
+                        volgnummer: 1
                         automatisch: false
                         leveringsmoment: "2026-07-12T13:30:00+02:00"
                         verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b61"
@@ -526,6 +625,7 @@ paths:
                         bijlagen: []
                       - uuid: "8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c72"
                         url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/8d3b2e4a-5c6f-4a7b-8c1d-2e3f4a5b6c72"
+                        volgnummer: 2
                         automatisch: true
                         leveringsmoment: "2026-07-13T09:30:00+02:00"
                         verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/7c2a1d3f-4b5e-4f6a-9b0c-1d2e3f4a5b62"
@@ -560,6 +660,10 @@ paths:
         Automatisch sluiten na de termijn (standaard 3 dagen na de laatste
         bijdrage van de gemeente, zie "Contactmoment") doet de registratie zelf, buiten de API, met hetzelfde
         resultaat.
+
+        `eindigen` zet `geslotenDoor` op de gespreksdeelname van de aanroeper;
+        bij automatisch sluiten blijft `geslotenDoor` `null`. Wanneer een
+        gesprek automatisch sluit, staat in `automatischSluitenOp`.
 
         Bij het afsluiten, ook bij automatisch sluiten, maakt de registratie
         het klantcontact aan in Klantinteracties en vult `contactmoment`
@@ -844,7 +948,7 @@ paths:
         | `type` | Ontstaat bij | `data` (een JSONCommit, behalve bij `geredigeerd`) |
         |---|---|---|
         | `nl.vng.gesprekken.gesprek.aangemaakt` | `POST /gesprekken` | `resourceData`: het `Gesprek` |
-        | `nl.vng.gesprekken.gesprek.beeindigd` | `POST /gesprekken/{uuid}/eindigen`, automatisch sluiten na de termijn | `patch`: `momentEindeGesprek` en `contactmoment` |
+        | `nl.vng.gesprekken.gesprek.beeindigd` | `POST /gesprekken/{uuid}/eindigen`, automatisch sluiten na de termijn | `patch`: `momentEindeGesprek`, `contactmoment` en `geslotenDoor` |
         | `nl.vng.gesprekken.gesprek.verwijderd` | vernietiging na afloop van de bewaartermijn | `deleted: true` |
         | `nl.vng.gesprekken.gesprek.geredigeerd` | inhoud van het gesprek uit de historie verwijderd (beheerhandeling) | `Redactie` |
         | `nl.vng.gesprekken.gespreksbijdrage.aangemaakt` | `eersteBijdrage` bij `POST /gesprekken`, `POST /gespreksbijdragen` | `resourceData`: de `Gespreksbijdrage` |
@@ -856,7 +960,9 @@ paths:
         **Events zijn commits.** `type` noemt de handeling; `data` is een
         JSONCommit (`schemas/events`) die zegt wat er aan welke resource
         veranderde. `resourceId` is de URL van die resource en `schema` de
-        naam van het schema in deze API. Aanmaken levert de volledige
+        URI van de definitie in
+        [`schemas/gesprekken`](../../../schemas/gesprekken/next.json), het
+        gedeelde schema waar ook deze API naar verwijst. Aanmaken levert de volledige
         resource (`resourceData`), wijzigen een JSON Merge Patch (RFC 7396)
         met alleen de gewijzigde velden (`patch`), en vernietigen
         `deleted: true`. Een client die een kopie bijhoudt, past elk event
@@ -878,9 +984,11 @@ paths:
         ziet. De stroom filtert niet per rol: het event bevat geen gevoelige
         gegevens, en wat getoond wordt, kiest de interface.
 
-        **Privacy.** Een deelname bevat alleen `naam` en een verwijzing naar de
-        Partij of Actor. Andere gegevens over de persoon staan in
-        Klantinteracties.
+        **Privacy.** Een deelname in een event bevat alleen `naam` en een
+        verwijzing naar de Partij of Actor. `bsn`, `rsin`, `kvkNummer`,
+        `vestigingsnummer` en `emailadres` staan nooit in een event, ook niet
+        als de registratie ze kent: de stroom gaat naar iedereen die het
+        gesprek mag zien.
       tags:
         - Events
       parameters:
@@ -921,23 +1029,23 @@ paths:
             Voorbeeld van een stroom met vier events en een ping:
 
             ```
-            id: 18423
+            id: 00000000000000018423
             event: nl.vng.gesprekken.gesprek.aangemaakt
-            data: {"specversion":"1.0","id":"0b6e1f2a-3c4d-4e5f-8a9b-0c1d2e3f4a5b","source":"https://gesprekken.example.com/api/v1","type":"nl.vng.gesprekken.gesprek.aangemaakt","subject":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","time":"2026-03-11T10:00:00Z","sequence":"18423","datacontenttype":"application/json","aanleidingzaak":"https://zaken.example.com/api/v1/zaken/def456","data":{"resourceId":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","schema":"Gesprek","resourceData":{"url":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","gespreksonderwerp":"Losliggende stoeptegel","aanvangsmomentGesprek":"2026-03-11T10:00:00Z","aanleidingZaak":"https://zaken.example.com/api/v1/zaken/def456"}}}
+            data: {"specversion":"1.0","id":"0b6e1f2a-3c4d-4e5f-8a9b-0c1d2e3f4a5b","source":"https://gesprekken.example.com/api/v1","type":"nl.vng.gesprekken.gesprek.aangemaakt","subject":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","time":"2026-03-11T10:00:00Z","sequence":"00000000000000018423","datacontenttype":"application/json","aanleidingzaak":"https://zaken.example.com/api/v1/zaken/def456","data":{"resourceId":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","schema":"https://raw.githubusercontent.com/VNG-Realisatie/vng-api-lab/main/schemas/gesprekken/next.json#/$defs/Gesprek","resourceData":{"url":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","gespreksonderwerp":"Losliggende stoeptegel","aanvangsmomentGesprek":"2026-03-11T10:00:00Z","aanleidingZaak":"https://zaken.example.com/api/v1/zaken/def456"}}}
 
-            id: 18424
+            id: 00000000000000018424
             event: nl.vng.gesprekken.gespreksbijdrage.aangemaakt
-            data: {"specversion":"1.0","id":"7f3c2a10-5b8e-4d21-9a6f-0c1e2d3f4a5b","source":"https://gesprekken.example.com/api/v1","type":"nl.vng.gesprekken.gespreksbijdrage.aangemaakt","subject":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","time":"2026-03-11T10:05:00Z","sequence":"18424","datacontenttype":"application/json","aanleidingzaak":"https://zaken.example.com/api/v1/zaken/def456","data":{"resourceId":"https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001","schema":"Gespreksbijdrage","resourceData":{"url":"https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001","gesprek":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","verzender":"https://gesprekken.example.com/api/v1/gespreksdeelnames/550e8400-e29b-41d4-a716-446655440000","tekstGespreksBijdrage":"Er ligt een losse stoeptegel voor Dorpsstraat 12.","leveringsmoment":"2026-03-11T10:05:00Z","bijlagen":[]}}}
+            data: {"specversion":"1.0","id":"7f3c2a10-5b8e-4d21-9a6f-0c1e2d3f4a5b","source":"https://gesprekken.example.com/api/v1","type":"nl.vng.gesprekken.gespreksbijdrage.aangemaakt","subject":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","time":"2026-03-11T10:05:00Z","sequence":"00000000000000018424","datacontenttype":"application/json","aanleidingzaak":"https://zaken.example.com/api/v1/zaken/def456","data":{"resourceId":"https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001","schema":"https://raw.githubusercontent.com/VNG-Realisatie/vng-api-lab/main/schemas/gesprekken/next.json#/$defs/Gespreksbijdrage","resourceData":{"url":"https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001","volgnummer":1,"gesprek":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","verzender":"https://gesprekken.example.com/api/v1/gespreksdeelnames/550e8400-e29b-41d4-a716-446655440000","tekstGespreksBijdrage":"Er ligt een losse stoeptegel voor Dorpsstraat 12.","leveringsmoment":"2026-03-11T10:05:00Z","bijlagen":[]}}}
 
             : ping
 
-            id: 18425
+            id: 00000000000000018425
             event: nl.vng.gesprekken.gespreksbijdrage.gelezen
-            data: {"specversion":"1.0","id":"9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d","source":"https://gesprekken.example.com/api/v1","type":"nl.vng.gesprekken.gespreksbijdrage.gelezen","subject":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","time":"2026-03-11T10:20:00Z","sequence":"18425","datacontenttype":"application/json","aanleidingzaak":"https://zaken.example.com/api/v1/zaken/def456","data":{"resourceId":"https://gesprekken.example.com/api/v1/gelezengespreksbijdragen/550e8400-e29b-41d4-a716-446655440003","schema":"GelezenGespreksbijdrage","resourceData":{"gespreksbijdrage":"https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001","gespreksdeelname":"https://gesprekken.example.com/api/v1/gespreksdeelnames/550e8400-e29b-41d4-a716-446655440009","momentGelezen":"2026-03-11T10:20:00Z"}}}
+            data: {"specversion":"1.0","id":"9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d","source":"https://gesprekken.example.com/api/v1","type":"nl.vng.gesprekken.gespreksbijdrage.gelezen","subject":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","time":"2026-03-11T10:20:00Z","sequence":"00000000000000018425","datacontenttype":"application/json","aanleidingzaak":"https://zaken.example.com/api/v1/zaken/def456","data":{"resourceId":"https://gesprekken.example.com/api/v1/gelezengespreksbijdragen/550e8400-e29b-41d4-a716-446655440003","schema":"https://raw.githubusercontent.com/VNG-Realisatie/vng-api-lab/main/schemas/gesprekken/next.json#/$defs/GelezenGespreksbijdrage","resourceData":{"gespreksbijdrage":"https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001","gespreksdeelname":"https://gesprekken.example.com/api/v1/gespreksdeelnames/550e8400-e29b-41d4-a716-446655440009","momentGelezen":"2026-03-11T10:20:00Z"}}}
 
-            id: 18431
+            id: 00000000000000018431
             event: nl.vng.gesprekken.gesprek.beeindigd
-            data: {"specversion":"1.0","id":"0b7e1c52-6f0e-4d8a-9c1b-2f3e4d5a6b7c","source":"https://gesprekken.example.com/api/v1","type":"nl.vng.gesprekken.gesprek.beeindigd","subject":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","time":"2026-03-11T10:45:00Z","sequence":"18431","datacontenttype":"application/json","aanleidingzaak":"https://zaken.example.com/api/v1/zaken/def456","data":{"resourceId":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","schema":"Gesprek","patch":{"momentEindeGesprek":"2026-03-11T10:45:00Z","contactmoment":"https://klantinteracties.example.com/api/v1/klantcontacten/7c1e2d3f-5b8e-4d21-9a6f-0c1e2d3f4a5b"}}}
+            data: {"specversion":"1.0","id":"0b7e1c52-6f0e-4d8a-9c1b-2f3e4d5a6b7c","source":"https://gesprekken.example.com/api/v1","type":"nl.vng.gesprekken.gesprek.beeindigd","subject":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","time":"2026-03-11T10:45:00Z","sequence":"00000000000000018431","datacontenttype":"application/json","aanleidingzaak":"https://zaken.example.com/api/v1/zaken/def456","data":{"resourceId":"https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f","schema":"https://raw.githubusercontent.com/VNG-Realisatie/vng-api-lab/main/schemas/gesprekken/next.json#/$defs/Gesprek","patch":{"momentEindeGesprek":"2026-03-11T10:45:00Z","contactmoment":"https://klantinteracties.example.com/api/v1/klantcontacten/7c1e2d3f-5b8e-4d21-9a6f-0c1e2d3f4a5b","geslotenDoor":null}}}
             ```
           content:
             text/event-stream:
@@ -980,51 +1088,17 @@ components:
         de gemeente en eventuele andere betrokkenen.
       properties:
         gespreksonderwerp:
-          type: string
-          description: Het onderwerp van het gesprek.
-          example: "Aanvraag bijstandsuitkering"
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gesprek/properties/gespreksonderwerp'
         aanleidingZaak:
-          type: string
-          format: uri
-          description: >
-            URL-referentie naar de ZAAK (ZGW Zaken API) die aanleiding is
-            voor dit gesprek. Een zaak kan aanleiding zijn voor meerdere gesprekken.
-            Aanbevolen aanleiding. Optioneel zolang een andere aanleiding is
-            opgegeven; in de MVP wordt in de praktijk de zaak gebruikt (zie
-            "Aanleidingen").
-          example: "https://zaken.example.com/api/v1/zaken/def456"
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gesprek/properties/aanleidingZaak'
         aanleidingThema:
-          type: string
-          format: uri
-          nullable: true
-          description: >
-            URL-referentie naar het THEMA dat aanleiding is voor dit gesprek.
-            Welke registratie thema's levert, is nog niet vastgesteld.
-          example: null
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gesprek/properties/aanleidingThema'
         aanleidingProductDienst:
-          type: string
-          format: uri
-          nullable: true
-          description: >
-            URL-referentie naar het PRODUCT of de DIENST die aanleiding is
-            voor dit gesprek, bijvoorbeeld een product in de Producten API.
-          example: null
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gesprek/properties/aanleidingProductDienst'
         aanleidingAgendaAfspraak:
-          type: string
-          format: uri
-          nullable: true
-          description: >
-            URL-referentie naar de AGENDA-AFSPRAAK (Agenda API) die aanleiding
-            is voor dit gesprek.
-          example: null
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gesprek/properties/aanleidingAgendaAfspraak'
         aanleidingPlan:
-          type: string
-          format: uri
-          nullable: true
-          description: >
-            URL-referentie naar het PLAN (Plannen API) dat aanleiding is voor
-            dit gesprek.
-          example: null
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gesprek/properties/aanleidingPlan'
 
     GesprekCreate:
       allOf:
@@ -1059,70 +1133,7 @@ components:
         - gespreksonderwerp
 
     Gesprek:
-      allOf:
-        - type: object
-          required:
-            - uuid
-            - url
-          properties:
-            uuid:
-              type: string
-              format: uuid
-              readOnly: true
-              description: Unieke systeemidentifier van het gesprek (UUID).
-              example: "095be615-a8ad-4c33-8e9c-c7612fbf6c9f"
-            url:
-              type: string
-              format: uri
-              readOnly: true
-              description: URL van deze resource.
-              example: "https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f"
-            referentie:
-              type: string
-              readOnly: true
-              description: >
-                Unieke identificerende betekenisvolle referentie van het gesprek.
-                Wordt door het systeem gegenereerd bij het aanmaken van het
-                gesprek en kan niet worden opgegeven of gewijzigd.
-              example: "2026-GEM-00123"
-            aanvangsmomentGesprek:
-              type: string
-              format: date-time
-              readOnly: true
-              description: >
-                Het moment dat het gesprek is gestart. Wordt door het systeem
-                vastgesteld bij het aanmaken van het gesprek en kan niet worden
-                opgegeven of gewijzigd.
-              example: "2026-03-11T10:00:00Z"
-            momentEindeGesprek:
-              type: string
-              format: date-time
-              nullable: true
-              readOnly: true
-              description: >
-                Het moment dat het gesprek is beëindigd. Wordt gezet door
-                `POST /gesprekken/{uuid}/eindigen`; niet rechtstreeks op te
-                geven of te wijzigen.
-              example: "2026-03-11T10:45:00Z"
-            contactmoment:
-              type: string
-              format: uri
-              nullable: true
-              readOnly: true
-              description: >
-                URL-referentie naar het klantcontact (Klantinteracties API)
-                waartoe dit gesprek heeft geleid. `null` zolang het gesprek
-                loopt. De registratie maakt het klantcontact aan en vult dit
-                veld wanneer het gesprek wordt afgesloten; zie "Contactmoment"
-                in de API-beschrijving. Niet op te geven of te wijzigen.
-              example: "https://klantinteracties.example.com/api/v1/klantcontacten/7c1e2d3f-5b8e-4d21-9a6f-0c1e2d3f4a5b"
-        - $ref: '#/components/schemas/GesprekBase'
-      required:
-        - uuid
-        - url
-        - referentie
-        - aanvangsmomentGesprek
-        - gespreksonderwerp
+      $ref: '../../../schemas/gesprekken/next.json#/$defs/Gesprek'
 
     GesprekDetail:
       description: >
@@ -1145,14 +1156,16 @@ components:
                 De deelnames aan dit gesprek, oudste eerst. Een client heeft ze
                 nodig om te zien welke bijdragen van de eigen deelname zijn en
                 met welke deelname hij reageert.
+            ongelezen:
+              $ref: '#/components/schemas/OngelezenPerDeelname'
             gespreksbijdragen:
               type: array
               readOnly: true
               items:
                 $ref: '#/components/schemas/Gespreksbijdrage'
               description: >
-                De gespreksbijdragen binnen dit gesprek, chronologisch
-                geordend (oudste eerst).
+                De gespreksbijdragen binnen dit gesprek, geordend op
+                `volgnummer` (oudste eerst).
 
     GesprekList:
       description: >
@@ -1172,15 +1185,45 @@ components:
       description: >
         Een gesprek in `GesprekList`, met de laatste bijdrage als
         weergavegegevens (zie `patterns/weergavegegevens`). Zo kan een overzicht
-        het laatste bericht tonen zonder per gesprek het detail op te halen. Een
-        ongelezen-teller staat hier niet in: die verschilt per aanroeper en is
-        nog een open punt.
+        het laatste bericht tonen zonder per gesprek het detail op te halen.
+        `ongelezen` geeft per deelname het aantal ongelezen bijdragen, zodat
+        een overzicht "3 nieuw" kan tonen.
       allOf:
         - $ref: '#/components/schemas/Gesprek'
         - type: object
           properties:
             laatsteBijdrage:
               $ref: '#/components/schemas/LaatsteBijdrage'
+            ongelezen:
+              $ref: '#/components/schemas/OngelezenPerDeelname'
+
+    OngelezenPerDeelname:
+      type: array
+      readOnly: true
+      description: >
+        Per lopende gespreksdeelname het aantal gespreksbijdragen dat die
+        deelname nog niet als gelezen heeft gemarkeerd (`POST
+        /gespreksbijdragen/{uuid}/gelezen`). Eigen bijdragen en automatische
+        antwoorden tellen niet mee. Het getal is per deelname en dus voor elke
+        aanroeper hetzelfde; een afnemer kiest de deelname die bij hem hoort.
+        De registratie telt het uit de leesregistraties: er is geen status om
+        bij te houden. Staat niet in events: een afnemer van de stroom telt
+        zelf uit `gespreksbijdrage.aangemaakt` en `gespreksbijdrage.gelezen`.
+      items:
+        type: object
+        required:
+          - gespreksdeelname
+          - aantal
+        properties:
+          gespreksdeelname:
+            type: string
+            format: uri
+            description: URL van de gespreksdeelname.
+          aantal:
+            type: integer
+            minimum: 0
+            description: Aantal ongelezen bijdragen voor deze deelname.
+            example: 3
 
     LaatsteBijdrage:
       type: object
@@ -1194,6 +1237,7 @@ components:
       required:
         - uuid
         - url
+        - volgnummer
         - verzender
         - leveringsmoment
       properties:
@@ -1202,6 +1246,13 @@ components:
           format: uuid
           description: UUID van de gespreksbijdrage.
           example: "550e8400-e29b-41d4-a716-446655440001"
+        volgnummer:
+          type: integer
+          minimum: 1
+          description: >
+            `volgnummer` van de laatste bijdrage. Is het hoger dan wat een
+            client heeft, dan is er iets nieuws.
+          example: 2
         url:
           type: string
           format: uri
@@ -1235,34 +1286,13 @@ components:
       description: Wat een deelnemer toevoegt aan het gesprek.
       properties:
         tekstGespreksBijdrage:
-          type: string
-          minLength: 1
-          maxLength: 5000
-          description: >
-            De tekst van de gespreksbijdrage, ten hoogste 5000 tekens. Een
-            MijnOmgeving mag in de interface een kortere grens hanteren.
-          example: "Goedemorgen, ik wil graag informatie over de aanvraagprocedure."
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksbijdrage/properties/tekstGespreksBijdrage'
         gesprek:
-          type: string
-          format: uri
-          description: URL van het gesprek waartoe deze bijdrage behoort.
-          example: "https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f"
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksbijdrage/properties/gesprek'
         isReactieOp:
-          type: string
-          format: uri
-          nullable: true
-          description: >
-            URL van de gespreksbijdrage waarop dit een reactie is.
-            Een gespreksbijdrage kan een reactie zijn op een andere gespreksbijdrage.
-          example: null
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksbijdrage/properties/isReactieOp'
         bijlagen:
-          type: array
-          description: >
-            Bijlagen bij deze gespreksbijdrage, elk met een verwijzing naar een
-            document in de Documenten API (zie "Bijlagen" in de API-beschrijving).
-          items:
-            $ref: '#/components/schemas/Bijlage'
-          default: []
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksbijdrage/properties/bijlagen'
 
     VerzenderCreate:
       type: object
@@ -1343,58 +1373,7 @@ components:
           $ref: '#/components/schemas/VerzenderCreate'
 
     Gespreksbijdrage:
-      allOf:
-        - type: object
-          required:
-            - uuid
-            - url
-          properties:
-            uuid:
-              type: string
-              format: uuid
-              readOnly: true
-              description: Unieke systeemidentifier van de gespreksbijdrage.
-              example: "550e8400-e29b-41d4-a716-446655440001"
-            url:
-              type: string
-              format: uri
-              readOnly: true
-              description: URL van deze resource.
-            automatisch:
-              type: boolean
-              readOnly: true
-              default: false
-              description: >
-                `true` als dit een automatisch antwoord van een systeem-Actor
-                is (zie "Automatisch antwoord" in de API-beschrijving).
-            leveringsmoment:
-              type: string
-              format: date-time
-              readOnly: true
-              description: >
-                Het moment dat de gespreksbijdrage is geleverd. Wordt door het
-                systeem vastgesteld bij het aanmaken van de gespreksbijdrage en
-                kan niet worden opgegeven of gewijzigd.
-              example: "2026-03-11T10:05:00Z"
-            verzender:
-              type: string
-              format: uri
-              description: >
-                URL van de gespreksdeelname die deze bijdrage heeft geleverd.
-                Een gespreksbijdrage is geleverd door exact één gespreksdeelname.
-                Ongeacht of bij het aanmaken naar een bestaande gespreksdeelname
-                is verwezen of een nieuwe is aangemaakt op basis van een partij of
-                actor, wordt hier steeds de URL van de resulterende gespreksdeelname
-                getoond.
-              example: "https://gesprekken.example.com/api/v1/gespreksdeelnames/550e8400-e29b-41d4-a716-446655440000"
-        - $ref: '#/components/schemas/GespreksbijdrageBase'
-      required:
-        - uuid
-        - url
-        - leveringsmoment
-        - tekstGespreksBijdrage
-        - gesprek
-        - verzender
+      $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksbijdrage'
 
     RedactieCreate:
       type: object
@@ -1436,57 +1415,43 @@ components:
         deelname bestaat alleen binnen dit ene gesprek; de Partij/Actor zelf
         kan aan meerdere gesprekken deelnemen.
 
-        **Verwijzen is de regel.** Gegevens over de persoon of organisatie
-        staan bij de Partij of Actor in Klantinteracties, niet in de
-        deelname. Een MijnOmgeving of zaaksysteem dat een e-mailadres nodig
-        heeft (bijvoorbeeld voor een melding van een nieuwe bijdrage), haalt
-        dat uit de digitale adressen van de Partij (`/digitaleadressen` in de
-        Klantinteracties API).
+        **Verwijzen heeft de voorkeur.** Gegevens over de persoon of
+        organisatie staan bij voorkeur bij de Partij of Actor in
+        Klantinteracties. Een MijnOmgeving of zaaksysteem dat een e-mailadres
+        nodig heeft, haalt dat dan uit de digitale adressen van de Partij
+        (`/digitaleadressen` in de Klantinteracties API).
 
-        Dit veronderstelt dat Klantinteracties beschikbaar is.
+        **Zonder Klantinteracties.** Een registratie die (nog) geen
+        Klantinteracties gebruikt, legt de deelnemer vast met een
+        identificatie (`bsn`, `rsin`, `kvkNummer` of `vestigingsnummer`) en
+        eventueel een `emailadres`. Bij `type` `partij` is daarom `partij` of
+        een identificatie verplicht. Deze velden zijn alleen zichtbaar met
+        scope `gesprekken.persoonsgegevens`, staan nooit in events of
+        webhooks, en zijn alleen te doorzoeken via `POST /gesprekken/zoek`.
       required:
         - type
         - naam
       properties:
         type:
-          type: string
-          enum:
-            - actor
-            - partij
-          description: Geeft aan of `partij` of `actor` moet worden ingevuld.
-          example: partij
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/type'
         partij:
-          type: string
-          format: uri
-          nullable: true
-          description: >
-            URL-referentie naar de Partij (Klantinteracties API) waarvoor een
-            nieuwe Gespreksdeelname wordt aangemaakt. Verplicht wanneer `type`
-            gelijk is aan `partij`.
-          example: "https://klantinteracties.example.com/api/v1/partijen/550e8400-e29b-41d4-a716-446655440000"
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/partij'
         actor:
-          type: string
-          format: uri
-          nullable: true
-          description: >
-            URL-referentie naar een Actor (Klantinteracties API) waarvoor een
-            nieuwe Gespreksdeelname wordt aangemaakt. Verplicht wanneer `type`
-            gelijk is aan `actor`.
-          example: "https://klantinteracties.example.com/api/v1/actoren/pqr678"
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/actor'
         naam:
-          type: string
-          description: Weergavenaam van de deelnemer in het gesprek.
-          example: "Jan Jansen"
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/naam'
         namens:
-          type: string
-          format: uri
-          nullable: true
-          description: >
-            URL-referentie naar de Partij (Klantinteracties API) namens wie deze
-            deelnemer optreedt, bijvoorbeeld als curator of bewindvoerder.
-            Alleen voor weergave: wie mag lezen en schrijven is een
-            autorisatieregel.
-          example: null
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/namens'
+        bsn:
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/bsn'
+        rsin:
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/rsin'
+        kvkNummer:
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/kvkNummer'
+        vestigingsnummer:
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/vestigingsnummer'
+        emailadres:
+          $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname/properties/emailadres'
     GespreksdeelnameCreate:
       description: >
         Registreert een deelname aan een reeds bestaand gesprek (zie
@@ -1506,61 +1471,7 @@ components:
               example: "https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f"
 
     Gespreksdeelname:
-      description: >
-        Een deelname van een Partij of Actor aan een specifiek gesprek. Een
-        gespreksdeelname bestaat alleen binnen dit ene gesprek; dezelfde
-        Partij/Actor heeft in een ander gesprek een andere, eigen
-        gespreksdeelname.
-      allOf:
-        - type: object
-          required:
-            - uuid
-            - url
-            - gesprek
-          properties:
-            uuid:
-              type: string
-              format: uuid
-              readOnly: true
-              description: Unieke systeemidentifier van de gespreksdeelname.
-              example: "550e8400-e29b-41d4-a716-446655440002"
-            url:
-              type: string
-              format: uri
-              readOnly: true
-              description: URL van deze resource.
-            gesprek:
-              type: string
-              format: uri
-              description: URL van het gesprek waaraan wordt deelgenomen.
-              example: "https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f"
-            aanvangsmomentDeelname:
-              type: string
-              format: date-time
-              readOnly: true
-              description: >
-                Het moment dat deze deelname is gestart. Wordt door het
-                systeem vastgesteld bij het aanmaken van de gespreksdeelname
-                en kan niet worden opgegeven of gewijzigd.
-              example: "2026-03-11T10:15:00Z"
-            momentEindeDeelname:
-              type: string
-              format: date-time
-              nullable: true
-              readOnly: true
-              description: >
-                Het moment dat de deelname is beëindigd. Wordt gezet door
-                `POST /gespreksdeelnames/{uuid}/eindigen`; niet rechtstreeks
-                op te geven of te wijzigen.
-              example: "2026-03-11T11:00:00Z"
-        - $ref: '#/components/schemas/DeelnameCreate'
-      required:
-        - uuid
-        - url
-        - gesprek
-        - type
-        - naam
-        - aanvangsmomentDeelname
+      $ref: '../../../schemas/gesprekken/next.json#/$defs/Gespreksdeelname'
 
     # ───── GELEZEN GESPREKSBIJDRAGE ─────────────────────────────────────────
 
@@ -1580,45 +1491,53 @@ components:
           example: "https://gesprekken.example.com/api/v1/gespreksdeelnames/550e8400-e29b-41d4-a716-446655440000"
 
     GelezenGespreksbijdrage:
+      $ref: '../../../schemas/gesprekken/next.json#/$defs/GelezenGespreksbijdrage'
+
+    ZonderPersoonsgegevens:
+      description: >
+        Een deelname zoals die in een event staat: zonder `bsn`, `rsin`,
+        `kvkNummer`, `vestigingsnummer` en `emailadres`.
+      not:
+        anyOf:
+          - required: [bsn]
+          - required: [rsin]
+          - required: [kvkNummer]
+          - required: [vestigingsnummer]
+          - required: [emailadres]
+
+    GesprekkenZoekopdracht:
       type: object
-      required:
-        - uuid
-        - url
-        - gespreksdeelname
-        - gespreksbijdrage
-        - momentGelezen
+      description: >
+        Zoekopdracht voor `POST /gesprekken/zoek`. Alle opgegeven velden
+        moeten kloppen (EN). Minstens één veld is verplicht.
+      minProperties: 1
       properties:
-        uuid:
+        gespreksdeelname__bsn:
           type: string
-          format: uuid
-          readOnly: true
-          description: Unieke systeemidentifier van de leesregistratie.
-          example: "550e8400-e29b-41d4-a716-446655440003"
-        url:
+          pattern: '^\d{9}$'
+          description: Gesprekken met een deelname met dit burgerservicenummer.
+          example: "999993653"
+        gespreksdeelname__rsin:
+          type: string
+          pattern: '^\d{9}$'
+          description: Gesprekken met een deelname met dit RSIN.
+        gespreksdeelname__kvkNummer:
+          type: string
+          pattern: '^\d{8}$'
+          description: Gesprekken met een deelname met dit KVK-nummer.
+        gespreksdeelname__vestigingsnummer:
+          type: string
+          pattern: '^\d{12}$'
+          description: Gesprekken met een deelname met dit vestigingsnummer.
+        aanleidingZaak:
           type: string
           format: uri
-          readOnly: true
-          description: URL van deze resource.
-        gespreksdeelname:
-          type: string
-          format: uri
-          description: URL van de gespreksdeelname die de bijdrage heeft gelezen.
-          example: "https://gesprekken.example.com/api/v1/gespreksdeelnames/550e8400-e29b-41d4-a716-446655440000"
-        gespreksbijdrage:
-          type: string
-          format: uri
-          readOnly: true
-          description: URL van de gespreksbijdrage die is gelezen.
-          example: "https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001"
-        momentGelezen:
-          type: string
-          format: date-time
-          readOnly: true
+          description: Gesprekken met deze ZAAK als aanleiding.
+        ongelezen:
+          type: boolean
           description: >
-            Het moment dat de gespreksbijdrage door deze gespreksdeelname is
-            gelezen. Wordt door het systeem vastgesteld bij het aanmaken van
-            de leesregistratie en kan niet worden opgegeven of gewijzigd.
-          example: "2026-03-11T10:20:00Z"
+            Met `true` alleen gesprekken waarin de deelnemer met het opgegeven
+            identificatiegegeven ongelezen bijdragen heeft.
 
     # ───── EVENTS ──────────────────────────────────────────────────────────
 
@@ -1705,6 +1624,10 @@ components:
                           type: string
                           format: date-time
                         contactmoment:
+                          type: string
+                          format: uri
+                          nullable: true
+                        geslotenDoor:
                           type: string
                           format: uri
                           nullable: true
@@ -1834,7 +1757,9 @@ components:
                     - resourceData
                   properties:
                     resourceData:
-                      $ref: '#/components/schemas/Gespreksdeelname'
+                      allOf:
+                        - $ref: '#/components/schemas/Gespreksdeelname'
+                        - $ref: '#/components/schemas/ZonderPersoonsgegevens'
 
     GespreksdeelnameBeeindigdEvent:
       description: >
@@ -1911,15 +1836,16 @@ components:
         type: nl.vng.gesprekken.gespreksbijdrage.aangemaakt
         subject: "https://gesprekken.example.com/api/v1/gesprekken/095be615-a8ad-4c33-8e9c-c7612fbf6c9f"
         time: "2026-03-11T10:05:00Z"
-        sequence: "18424"
+        sequence: "00000000000000018424"
         datacontenttype: application/json
         aanleidingzaak: "https://zaken.example.com/api/v1/zaken/def456"
         data:
           resourceId: "https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001"
-          schema: Gespreksbijdrage
+          schema: "https://raw.githubusercontent.com/VNG-Realisatie/vng-api-lab/main/schemas/gesprekken/next.json#/$defs/Gespreksbijdrage"
           resourceData:
             uuid: "550e8400-e29b-41d4-a716-446655440001"
             url: "https://gesprekken.example.com/api/v1/gespreksbijdragen/550e8400-e29b-41d4-a716-446655440001"
+            volgnummer: 1
             leveringsmoment: "2026-03-11T10:05:00Z"
             verzender: "https://gesprekken.example.com/api/v1/gespreksdeelnames/550e8400-e29b-41d4-a716-446655440000"
             tekstGespreksBijdrage: "Goedemorgen, ik wil graag informatie over de aanvraagprocedure."
@@ -1930,34 +1856,7 @@ components:
     # ───── BIJLAGE ─────────────────────────────────────────────────────────
 
     Bijlage:
-      description: |
-        Een bijlage bij een gespreksbijdrage: een verwijzing naar een
-        Enkelvoudig Informatieobject in de Documenten API (zie "Bijlagen" in de
-        API-beschrijving). Een document dat de registratie niet kan ophalen,
-        geeft `400`.
-
-        De registratie vult `titel`, `bestandsnaam`, `contentType` en
-        `bestandsomvang` uit het document (zie `patterns/weergavegegevens`),
-        zodat een client een bijlage kan tonen zonder het document op te halen.
-      allOf:
-        - $ref: '../../../patterns/weergavegegevens/next.yaml#/schemas/DocumentWeergave'
-        - type: object
-          required:
-            - enkelvoudigInformatieobject
-          properties:
-            enkelvoudigInformatieobject:
-              type: string
-              format: uri
-              description: URL van het Enkelvoudig Informatieobject (Documenten API).
-              example: "https://documenten.example.com/api/v1/enkelvoudiginformatieobjecten/717815f6-1939-4fd2-93f0-83d25bad154e"
-            versie:
-              type: integer
-              minimum: 1
-              readOnly: true
-              description: >
-                De versie van het document op het moment van toevoegen. De
-                registratie vult dit; latere versies van het document veranderen
-                de bijlage niet.
+      $ref: '../../../schemas/gesprekken/next.json#/$defs/Bijlage'
 
   responses:
     "400":
