@@ -1,0 +1,331 @@
+arazzo: 1.0.1
+info:
+  title: Aansluitprofiel MijnBerichten op Open VTB (Berichten API 0.2)
+  version: 0.1.0
+  description: |
+    Dezelfde burgerflows als `mijnberichten-next.arazzo.yaml`, maar direct op een
+    berichtenregister dat de Open VTB Berichten API aanbiedt. Dit profiel legt vast welke
+    Open VTB-calls een MijnOmgeving doet, in welke volgorde, en welke velden op welk
+    MijnBerichten-veld landen.
+
+    Bron: Open VTB Berichten API 0.2.0 (`apis/rest/openvtb-berichten/v0.2.0.yaml`).
+
+    Veldmapping (Open VTB naar MijnBerichten):
+      uuid, urn                     -> uuid, urn
+      onderwerp, tekst, referentie  -> onderwerp, tekst, referentie (leeg = weglaten)
+      publicatiedatum               -> publicatiedatum
+      geopendOp                     -> geopendOp
+      einddatumHandelingsTermijn    -> deadline
+      isGerelateerdAan[].urn        -> contexten[].urn
+      bijlagen[].informatieObject   -> bijlagen[].enkelvoudigInformatieobject: Open VTB geeft een
+                                       URN, MijnBerichten een URL; de adapter zet die om
+      bijlagen[].omschrijving       -> bijlagen[].titel
+      (geen)                        -> bijlagen[].bestandsnaam, contentType, bestandsomvang,
+                                       downloadUrl: niet in Open VTB, de adapter haalt ze uit
+                                       de Documenten API (enkelvoudiginformatieobject)
+      berichtType -> handelingsPerspectief
+                                    -> handelingsperspectief: een extra call naar
+                                       /berichttypen/{uuid} (per berichttype te cachen)
+      berichtType -> verantwoordelijkeOrganisatie
+                                    -> afzender: Open VTB heeft alleen een URN, geen naam;
+                                       de adapter moet de naam erbij zoeken
+      ontvanger                     -> niet in MijnBerichten: de burger komt uit het token
+
+    Gedrag dat de MijnOmgeving zelf moet doen tegen Open VTB:
+      - Alleen gepubliceerde berichten tonen: filter `publicatiedatum__lte` op nu. Zonder dat
+        filter geeft Open VTB ook berichten die nog niet zichtbaar mogen zijn.
+      - Geopend markeren: `PATCH /berichten/{uuid}` met `geopendOp`. Het moment komt van de
+        client, en een client kan het ook terugzetten naar `null`. In MijnBerichten zet de
+        bron het moment en is het eenmalig.
+
+    Let op: Open VTB autoriseert per applicatie (`Authorization: Token ...`), niet per
+    burger. De burger is een queryfilter (`ontvanger`) en staat daarmee als BSN in de URL.
+    De autorisatieworkflows hieronder falen daarom tegen een standaard Open VTB, net als bij
+    MijnTaken op Open VTB.
+
+sourceDescriptions:
+  - name: berichten
+    url: ../../apis/rest/openvtb-berichten/v0.2.0.yaml
+    type: openapi
+
+workflows:
+  - workflowId: overzicht-naar-detail
+    summary: Burger opent zijn berichten en klikt een bericht open
+    inputs:
+      type: object
+      required: [tokenA, burgerA, nu]
+      properties:
+        tokenA:
+          type: string
+          description: Toegangstoken. In Open VTB 0.2 is dit een applicatietoken.
+        burgerA:
+          type: string
+          description: URN van testburger A, bijvoorbeeld `urn:nld:brp:bsn:111222333`.
+        nu:
+          type: string
+          description: Huidig moment (ISO 8601), voor het filter op publicatiedatum.
+    steps:
+      - stepId: zoek-berichten
+        operationId: $sourceDescriptions.berichten.berichtenList
+        parameters:
+          - in: query
+            name: ontvanger
+            value: $inputs.burgerA
+          - in: query
+            name: publicatiedatum__lte
+            value: $inputs.nu
+          - in: header
+            name: Authorization
+            value: Token {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/results/0/uuid != null
+          - condition: $response.body#/results/0/ontvanger == $inputs.burgerA
+        outputs:
+          uuid: $response.body#/results/0/uuid
+          onderwerp: $response.body#/results/0/onderwerp
+          publicatiedatum: $response.body#/results/0/publicatiedatum
+
+      - stepId: haal-detail
+        operationId: $sourceDescriptions.berichten.berichtenRetrieve
+        parameters:
+          - in: path
+            name: uuid
+            value: $steps.zoek-berichten.outputs.uuid
+          - in: header
+            name: Authorization
+            value: Token {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/uuid == $steps.zoek-berichten.outputs.uuid
+          - condition: $response.body#/onderwerp == $steps.zoek-berichten.outputs.onderwerp
+          - condition: $response.body#/publicatiedatum == $steps.zoek-berichten.outputs.publicatiedatum
+
+  - workflowId: berichten-bij-zaak
+    summary: Burger opent een zaak en ziet de berichten die daarbij horen
+    description: |
+      De zaak-URN is dezelfde als `urn` op de zaak in MijnZaken. In Open VTB is dat het
+      filter `isGerelateerdAan`; elk teruggegeven bericht moet naar die zaak verwijzen.
+    inputs:
+      type: object
+      required: [tokenA, burgerA, zaakA, nu]
+      properties:
+        tokenA:
+          type: string
+        burgerA:
+          type: string
+        zaakA:
+          type: string
+          description: URN van een zaak van burger A met minstens één gepubliceerd bericht.
+        nu:
+          type: string
+    steps:
+      - stepId: zoek-berichten-bij-zaak
+        operationId: $sourceDescriptions.berichten.berichtenList
+        parameters:
+          - in: query
+            name: ontvanger
+            value: $inputs.burgerA
+          - in: query
+            name: isGerelateerdAan
+            value: $inputs.zaakA
+          - in: query
+            name: publicatiedatum__lte
+            value: $inputs.nu
+          - in: header
+            name: Authorization
+            value: Token {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/results/0/isGerelateerdAan/0/urn == $inputs.zaakA
+
+  - workflowId: nieuwe-berichten
+    summary: De teller van nieuwe berichten telt alleen ongeopende berichten
+    inputs:
+      type: object
+      required: [tokenA, burgerA, nu]
+      properties:
+        tokenA:
+          type: string
+        burgerA:
+          type: string
+        nu:
+          type: string
+    steps:
+      - stepId: zoek-ongeopend
+        operationId: $sourceDescriptions.berichten.berichtenList
+        parameters:
+          - in: query
+            name: ontvanger
+            value: $inputs.burgerA
+          - in: query
+            name: publicatiedatum__lte
+            value: $inputs.nu
+          - in: query
+            name: geopendOp__isnull
+            value: true
+          - in: header
+            name: Authorization
+            value: Token {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/results/0/geopendOp == null
+
+  - workflowId: bericht-openen
+    summary: Burger opent een bericht; de MijnOmgeving legt het moment vast
+    inputs:
+      type: object
+      required: [tokenA, burgerA, nu]
+      properties:
+        tokenA:
+          type: string
+        burgerA:
+          type: string
+        nu:
+          type: string
+    steps:
+      - stepId: kies-bericht
+        operationId: $sourceDescriptions.berichten.berichtenList
+        parameters:
+          - in: query
+            name: ontvanger
+            value: $inputs.burgerA
+          - in: query
+            name: publicatiedatum__lte
+            value: $inputs.nu
+          - in: header
+            name: Authorization
+            value: Token {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/results/0/uuid != null
+        outputs:
+          uuid: $response.body#/results/0/uuid
+
+      - stepId: markeer-geopend
+        operationId: $sourceDescriptions.berichten.berichtenPartialUpdate
+        parameters:
+          - in: path
+            name: uuid
+            value: $steps.kies-bericht.outputs.uuid
+          - in: header
+            name: Authorization
+            value: Token {$inputs.tokenA}
+        requestBody:
+          contentType: application/json
+          payload:
+            geopendOp: $inputs.nu
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/geopendOp != null
+
+      - stepId: haal-detail
+        operationId: $sourceDescriptions.berichten.berichtenRetrieve
+        parameters:
+          - in: path
+            name: uuid
+            value: $steps.kies-bericht.outputs.uuid
+          - in: header
+            name: Authorization
+            value: Token {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/geopendOp != null
+
+  - workflowId: zonder-token
+    summary: Zonder token geeft de API niets prijs
+    steps:
+      - stepId: zoek-zonder-token
+        operationId: $sourceDescriptions.berichten.berichtenList
+        successCriteria:
+          - condition: $statusCode == 401 || $statusCode == 403
+
+  - workflowId: onbekend-bericht
+    summary: Een bericht dat niet bestaat geeft 404
+    inputs:
+      type: object
+      required: [tokenA]
+      properties:
+        tokenA:
+          type: string
+    steps:
+      - stepId: haal-onbekend-bericht
+        operationId: $sourceDescriptions.berichten.berichtenRetrieve
+        parameters:
+          - in: path
+            name: uuid
+            value: 00000000-0000-4000-8000-000000000000
+          - in: header
+            name: Authorization
+            value: Token {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 404
+
+  - workflowId: burger-a-haalt-bericht-van-burger-b
+    summary: Met het token van burger A is een bericht van burger B niet op te halen
+    description: |
+      Faalt tegen standaard Open VTB 0.2: een applicatietoken ziet alle berichten. Slaagt pas
+      als de bron (of een adapter) tokens per burger uitgeeft en afdwingt.
+    inputs:
+      type: object
+      required: [tokenA, tokenB, burgerB]
+      properties:
+        tokenA:
+          type: string
+        tokenB:
+          type: string
+        burgerB:
+          type: string
+    steps:
+      - stepId: b-zoekt-eigen-berichten
+        operationId: $sourceDescriptions.berichten.berichtenList
+        parameters:
+          - in: query
+            name: ontvanger
+            value: $inputs.burgerB
+          - in: header
+            name: Authorization
+            value: Token {$inputs.tokenB}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/results/0/uuid != null
+        outputs:
+          uuidVanB: $response.body#/results/0/uuid
+
+      - stepId: a-haalt-bericht-van-b
+        operationId: $sourceDescriptions.berichten.berichtenRetrieve
+        parameters:
+          - in: path
+            name: uuid
+            value: $steps.b-zoekt-eigen-berichten.outputs.uuidVanB
+          - in: header
+            name: Authorization
+            value: Token {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 403 || $statusCode == 404
+
+  - workflowId: burger-a-zoekt-op-burger-b
+    summary: Met het token van burger A levert zoeken op de URN van burger B niets op
+    description: |
+      In Open VTB is `ontvanger` een queryfilter, geen geverifieerde claim. Faalt daarom
+      tegen standaard Open VTB 0.2.
+    inputs:
+      type: object
+      required: [tokenA, burgerB]
+      properties:
+        tokenA:
+          type: string
+        burgerB:
+          type: string
+    steps:
+      - stepId: a-zoekt-op-burger-b
+        operationId: $sourceDescriptions.berichten.berichtenList
+        parameters:
+          - in: query
+            name: ontvanger
+            value: $inputs.burgerB
+          - in: header
+            name: Authorization
+            value: Token {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 403 || $response.body#/count == 0

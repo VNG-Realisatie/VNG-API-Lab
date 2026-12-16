@@ -58,7 +58,7 @@ const SERVICES = [
   { id: "plannen", title: "Plannen", text: "Een plan met doelen en taken binnen een begeleidingstraject met de gemeente." },
   { id: "gesprekken", title: "Gesprekken", doc: "mijngesprekken", writes: true, text: "Berichten uitwisselen met de behandelaar over een zaak, product of plan." },
   { id: "documenten", title: "Documenten", text: "Documenten die bij een zaak, product of plan horen." },
-  { id: "berichten", title: "Berichten", text: "Een inbox voor berichten van de gemeente, vergelijkbaar met de Berichtenbox." },
+  { id: "berichten", title: "Berichten", doc: "mijnberichten", text: "Een inbox voor berichten van de gemeente, vergelijkbaar met de Berichtenbox." },
   { id: "agenda", title: "Agenda", doc: "mijnagenda", text: "Geplande afspraken met de gemeente, met de route om te verzetten of te annuleren." },
   { id: "acties", title: "Acties", text: "Mogelijke acties en proactieve dienstverlening, zoals een parkeervergunning verlengen." },
   { id: "gegevens", title: "Gegevens", text: "Contactvoorkeuren beheren: digitaal of per brief." },

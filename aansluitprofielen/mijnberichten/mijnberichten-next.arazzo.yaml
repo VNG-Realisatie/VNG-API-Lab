@@ -1,0 +1,342 @@
+arazzo: 1.0.1
+info:
+  title: Aansluitprofiel MijnBerichten op MijnBerichten API (next)
+  version: 0.1.0
+  description: |
+    Stateful conformancetest voor de MijnBerichten API (`apis/rest/berichten/next.yaml`).
+    Dezelfde workflows als bij MijnZaken en MijnTaken, plus:
+
+    - `berichten-bij-zaak`: de URN van een zaak uit MijnZaken is het filter voor
+      `GET /berichten?context=`, en de berichten moeten naar die zaak verwijzen.
+    - `nieuwe-berichten`: het filter `geopend=false` geeft alleen ongeopende berichten.
+    - `bericht-openen`: als geopend markeren zet `geopendOp`, is idempotent, en het detail laat
+      daarna hetzelfde moment zien.
+    - `burger-a-markeert-bericht-van-burger-b`: ook de schrijfactie is per burger beveiligd.
+
+    Vereist een testdataset met twee testburgers (A en B). Burger A heeft een zaak en minstens
+    twee gepubliceerde, ongeopende berichten, waarvan het nieuwste bij die zaak hoort. Burger B
+    heeft minstens één bericht. `bericht-openen` markeert het nieuwste bericht van A als
+    geopend: draai de profielen op wegwerpdata. Zie `aansluitprofielen/README.md`.
+
+sourceDescriptions:
+  - name: mijnberichten
+    url: ../../apis/rest/berichten/next.yaml
+    type: openapi
+  - name: mijnzaken
+    url: ../../apis/rest/zaken/next.yaml
+    type: openapi
+
+workflows:
+  - workflowId: overzicht-naar-detail
+    summary: Burger opent zijn berichten en klikt een bericht open
+    inputs:
+      type: object
+      required: [tokenA]
+      properties:
+        tokenA:
+          type: string
+          description: Toegangstoken namens testburger A.
+    steps:
+      - stepId: zoek-berichten
+        operationId: $sourceDescriptions.mijnberichten.listBerichten
+        parameters:
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/results/0/uuid != null
+        outputs:
+          uuid: $response.body#/results/0/uuid
+          onderwerp: $response.body#/results/0/onderwerp
+          afzender: $response.body#/results/0/afzender
+          publicatiedatum: $response.body#/results/0/publicatiedatum
+
+      - stepId: haal-detail
+        operationId: $sourceDescriptions.mijnberichten.retrieveBericht
+        parameters:
+          - in: path
+            name: uuid
+            value: $steps.zoek-berichten.outputs.uuid
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/uuid == $steps.zoek-berichten.outputs.uuid
+          - condition: $response.body#/onderwerp == $steps.zoek-berichten.outputs.onderwerp
+          - condition: $response.body#/afzender == $steps.zoek-berichten.outputs.afzender
+          - condition: $response.body#/publicatiedatum == $steps.zoek-berichten.outputs.publicatiedatum
+          - condition: $response.body#/tekst != null
+
+  - workflowId: berichten-bij-zaak
+    summary: Burger opent een zaak en ziet de berichten die daarbij horen
+    description: |
+      Over twee API's heen. De URN uit MijnZaken is het filter voor MijnBerichten, en elk
+      teruggegeven bericht moet naar die zaak verwijzen.
+    inputs:
+      type: object
+      required: [tokenA]
+      properties:
+        tokenA:
+          type: string
+    steps:
+      - stepId: zoek-zaken
+        operationId: $sourceDescriptions.mijnzaken.listZaken
+        parameters:
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/results/0/urn != null
+        outputs:
+          urn: $response.body#/results/0/urn
+
+      - stepId: zoek-berichten-bij-zaak
+        operationId: $sourceDescriptions.mijnberichten.listBerichten
+        parameters:
+          - in: query
+            name: context
+            value: $steps.zoek-zaken.outputs.urn
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/results/0/contexten/0/urn == $steps.zoek-zaken.outputs.urn
+
+  - workflowId: nieuwe-berichten
+    summary: De teller van nieuwe berichten telt alleen ongeopende berichten
+    inputs:
+      type: object
+      required: [tokenA]
+      properties:
+        tokenA:
+          type: string
+    steps:
+      - stepId: zoek-ongeopend
+        operationId: $sourceDescriptions.mijnberichten.listBerichten
+        parameters:
+          - in: query
+            name: geopend
+            value: false
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/count > 0
+          - condition: $response.body#/results/0/geopendOp == null
+
+  - workflowId: bericht-openen
+    summary: Burger opent een bericht; het staat daarna als geopend, ook bij nogmaals openen
+    inputs:
+      type: object
+      required: [tokenA]
+      properties:
+        tokenA:
+          type: string
+    steps:
+      - stepId: kies-bericht
+        operationId: $sourceDescriptions.mijnberichten.listBerichten
+        parameters:
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/results/0/uuid != null
+        outputs:
+          uuid: $response.body#/results/0/uuid
+
+      - stepId: markeer-geopend
+        operationId: $sourceDescriptions.mijnberichten.markeerBerichtGeopend
+        parameters:
+          - in: path
+            name: uuid
+            value: $steps.kies-bericht.outputs.uuid
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/uuid == $steps.kies-bericht.outputs.uuid
+          - condition: $response.body#/geopendOp != null
+        outputs:
+          geopendOp: $response.body#/geopendOp
+
+      - stepId: markeer-nogmaals
+        description: Idempotent. Het eerste moment van openen blijft staan.
+        operationId: $sourceDescriptions.mijnberichten.markeerBerichtGeopend
+        parameters:
+          - in: path
+            name: uuid
+            value: $steps.kies-bericht.outputs.uuid
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/geopendOp == $steps.markeer-geopend.outputs.geopendOp
+
+      - stepId: haal-detail
+        operationId: $sourceDescriptions.mijnberichten.retrieveBericht
+        parameters:
+          - in: path
+            name: uuid
+            value: $steps.kies-bericht.outputs.uuid
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/geopendOp == $steps.markeer-geopend.outputs.geopendOp
+
+  - workflowId: zonder-token
+    summary: Zonder token geeft de API niets prijs
+    steps:
+      - stepId: zoek-zonder-token
+        operationId: $sourceDescriptions.mijnberichten.listBerichten
+        successCriteria:
+          - condition: $statusCode == 401
+
+  - workflowId: onbekend-bericht
+    summary: Een bericht dat niet bestaat geeft 404
+    inputs:
+      type: object
+      required: [tokenA]
+      properties:
+        tokenA:
+          type: string
+    steps:
+      - stepId: haal-onbekend-bericht
+        operationId: $sourceDescriptions.mijnberichten.retrieveBericht
+        parameters:
+          - in: path
+            name: uuid
+            value: 00000000-0000-4000-8000-000000000000
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 404
+
+  - workflowId: burger-a-haalt-bericht-van-burger-b
+    summary: Burger A kan een bericht van burger B niet openen, ook niet met het uuid
+    inputs:
+      type: object
+      required: [tokenA, tokenB]
+      properties:
+        tokenA:
+          type: string
+        tokenB:
+          type: string
+    steps:
+      - stepId: b-zoekt-eigen-berichten
+        operationId: $sourceDescriptions.mijnberichten.listBerichten
+        parameters:
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenB}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/results/0/uuid != null
+        outputs:
+          uuidVanB: $response.body#/results/0/uuid
+
+      - stepId: a-haalt-bericht-van-b
+        operationId: $sourceDescriptions.mijnberichten.retrieveBericht
+        parameters:
+          - in: path
+            name: uuid
+            value: $steps.b-zoekt-eigen-berichten.outputs.uuidVanB
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 403
+
+  - workflowId: burger-a-markeert-bericht-van-burger-b
+    summary: Burger A kan een bericht van burger B niet als geopend markeren
+    inputs:
+      type: object
+      required: [tokenA, tokenB]
+      properties:
+        tokenA:
+          type: string
+        tokenB:
+          type: string
+    steps:
+      - stepId: b-zoekt-eigen-berichten
+        operationId: $sourceDescriptions.mijnberichten.listBerichten
+        parameters:
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenB}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/results/0/uuid != null
+        outputs:
+          uuidVanB: $response.body#/results/0/uuid
+
+      - stepId: a-markeert-bericht-van-b
+        operationId: $sourceDescriptions.mijnberichten.markeerBerichtGeopend
+        parameters:
+          - in: path
+            name: uuid
+            value: $steps.b-zoekt-eigen-berichten.outputs.uuidVanB
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 403
+
+      - stepId: b-ziet-bericht-nog-als-nieuw
+        operationId: $sourceDescriptions.mijnberichten.retrieveBericht
+        parameters:
+          - in: path
+            name: uuid
+            value: $steps.b-zoekt-eigen-berichten.outputs.uuidVanB
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenB}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/geopendOp == null
+
+  - workflowId: overzicht-bevat-alleen-eigen-berichten
+    summary: Het berichtenoverzicht van burger A bevat het bericht van burger B niet
+    description: |
+      Beperking: Arazzo kan "de lijst bevat dit uuid niet" niet uitdrukken met een waarde
+      uit een eerdere stap. Deze check vergelijkt daarom alleen het eerste resultaat.
+    inputs:
+      type: object
+      required: [tokenA, tokenB]
+      properties:
+        tokenA:
+          type: string
+        tokenB:
+          type: string
+    steps:
+      - stepId: b-zoekt-eigen-berichten
+        operationId: $sourceDescriptions.mijnberichten.listBerichten
+        parameters:
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenB}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/results/0/uuid != null
+        outputs:
+          uuidVanB: $response.body#/results/0/uuid
+
+      - stepId: a-zoekt-eigen-berichten
+        operationId: $sourceDescriptions.mijnberichten.listBerichten
+        parameters:
+          - in: header
+            name: Authorization
+            value: Bearer {$inputs.tokenA}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/results/0/uuid != $steps.b-zoekt-eigen-berichten.outputs.uuidVanB

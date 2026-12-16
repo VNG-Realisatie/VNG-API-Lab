@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/VNG-Realisatie/vng-api-lab/main/schemas/context/next.json",
+  "title": "Context",
+  "description": "Een verwijzing naar de zaak, taak, het product of het plan waar iets bij hoort. Gedeeld door de Mijn-API's: dezelfde URN staat als `urn` op de zaak in MijnZaken, als `context.urn` op een taak in MijnTaken en in `contexten` van een bericht in MijnBerichten. Zo kan een portaal alles bij een zaak ophalen met `?context={urn}`.",
+  "$defs": {
+    "Context": {
+      "type": "object",
+      "description": "De context wordt aangeduid met een URN (portaal-onafhankelijke identifier) en optioneel een canonicalUrl in de omgeving van de dienstverlener. Het soort context volgt uit de URN. Portalen die de URN zelf kunnen omzetten, mogen canonicalUrl negeren.",
+      "required": [
+        "urn"
+      ],
+      "properties": {
+        "urn": {
+          "type": "string",
+          "pattern": "^urn:",
+          "description": "Portaal-onafhankelijke identifier van de context.",
+          "examples": [
+            "urn:nl:gemeenten:zaak:11234899818"
+          ]
+        },
+        "canonicalUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optionele link naar de context in de omgeving van de dienstverlener. Afwezig als die geen eigen portaal heeft.",
+          "examples": [
+            "https://portaal.gemeente.nl/zaken/11234899818"
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

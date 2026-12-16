@@ -2,6 +2,9 @@
   "apis/rest/taken": [
     { "title": "Service beschrijving", "doc": "services/mijntaken.md" }
   ],
+  "apis/rest/berichten": [
+    { "title": "Service beschrijving", "doc": "services/mijnberichten.md" }
+  ],
   "apis/rest/agenda": [
     { "title": "Service beschrijving", "doc": "services/mijnagenda.md" }
   ],
