@@ -23,8 +23,8 @@ info:
       record.data.koppeling {registratie: zaak, value: uuid}
                                           -> context.urn; de koppeling is een uuid, geen
                                              URN, dus de adapter moet de URN maken
-      record.data.url.uri                 -> uitvoering.canonicalUrl
-      record.data.soort                   -> uitvoering.type
+      record.data.url.uri                 -> canonicalUrl
+      record.data.soort                   -> niet in MijnTaken: er is geen taaktype
       record.data.identificatie           -> niet in MijnTaken: de burger komt uit het token
 
     Let op: de Objecten API autoriseert per applicatie (`Authorization: Token ...`) en per

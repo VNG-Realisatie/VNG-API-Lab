@@ -199,4 +199,4 @@ de variabele attributen.
 - Hoe verhoudt MijnProducten zich precies tot Open Product — een dunne inkijklaag bovenop, of een
   profiel ervan?
 - Aanvragen en verbruiken vallen nu buiten scope. Komt er een redirect-patroon (zoals
-  `uitvoering.canonicalUrl` bij [[mijntaken]]) zodat het portaal naar de bron kan doorverwijzen?
+  `canonicalUrl` bij [[mijntaken]]) zodat het portaal naar de bron kan doorverwijzen?

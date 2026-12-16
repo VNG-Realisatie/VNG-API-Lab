@@ -32,6 +32,12 @@ info:
     ### 3. Uitvoering bij de provider
 
     Een taak wordt altijd uitgevoerd bij de provider. Portalen tonen de taak, maar slaan geen uitvoeringsdata op. Dit borgt dataminimalisatie: uitvoeringsdata verlaat de provider niet structureel.
+
+    ### 4. Een taak is een verwijzing, geen uitvoering
+
+    Een taak zegt **wat** de burger moet doen, **voor wanneer** en **waarbij** het hoort (de context), en geeft één link om het te doen: `canonicalUrl`. Meer niet. Er is geen taaktype: de titel zegt wat er moet gebeuren, en de knop heet altijd „Uitvoeren”. Hoe een formulier, upload of betaling werkt, hoort bij de dienst achter de link, met een eigen standaard, beveiliging en versies.
+
+    Afronden gebeurt ook bij die dienst. Die meldt het aan de provider (buiten dit contract), en het portaal ziet daarna `status: afgerond`.
   version: next
   contact:
     name: VNG Realisatie
@@ -49,7 +55,7 @@ servers:
 tags:
   - name: Taken
     description: |
-      Raadpleeg taken: samenvattingen via `GET /taken`, volledige taak via `GET /taken/{uuid}`.
+      Raadpleeg taken: de lijst via `GET /taken`, één taak via `GET /taken/{uuid}`.
       Mutaties (wijzigen, afronden) vallen buiten dit contract; uitvoering verloopt bij de
       provider.
 
@@ -62,8 +68,7 @@ paths:
       operationId: listTaken
       summary: Taken van de ingelogde burger
       description: |
-        Geeft een gepagineerde lijst van taken van de burger uit het token, als samenvattingen.
-        Type-specifieke uitvoeringsvelden zitten alleen in `GET /taken/{uuid}`.
+        Geeft een gepagineerde lijst van taken van de burger uit het token.
 
         Voorbeelden:
 
@@ -101,7 +106,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TaakSamenvattingLijst"
+                $ref: "#/components/schemas/TaakLijst"
               example:
                 count: 5
                 next: null
@@ -116,9 +121,7 @@ paths:
                     context:
                       urn: "urn:nl:gemeenten:zaak:11234899818"
                       canonicalUrl: "https://portaal.gemeente.nl/zaken/11234899818"
-                    uitvoering:
-                      type: "formulier"
-                      canonicalUrl: "https://portaal.gemeente.nl/taken/7d1e2f3a/uitvoeren"
+                    canonicalUrl: "https://portaal.gemeente.nl/taken/7d1e2f3a/uitvoeren"
                   - uuid: "550e8400-e29b-41d4-a716-446655440000"
                     titel:
                       nl: "Kentekenbewijs uploaden"
@@ -131,9 +134,7 @@ paths:
                     context:
                       urn: "urn:nl:gemeenten:zaak:2026-00042"
                       canonicalUrl: "https://portaal.gemeente.nl/zaken/2026-00042"
-                    uitvoering:
-                      type: "upload"
-                      canonicalUrl: "https://portaal.gemeente.nl/taken/550e8400/uitvoeren?returnUrl=https%3A%2F%2Fmijnoverheid.nl%2Ftaken%2Fcontext%2Fzaak-2026-00042"
+                    canonicalUrl: "https://portaal.gemeente.nl/taken/550e8400/uitvoeren"
                   - uuid: "6fa870d4-a212-4f18-912c-3b9542a12999"
                     titel:
                       nl: "Aanslag waterschapsbelasting betalen"
@@ -146,9 +147,7 @@ paths:
                     context:
                       urn: "urn:nl:gemeenten:belasting:2026-waterschap"
                       canonicalUrl: "https://portaal.waterschap.nl/belastingen"
-                    uitvoering:
-                      type: "formulier"
-                      canonicalUrl: "https://portaal.waterschap.nl/taken/6fa870d4/uitvoeren"
+                    canonicalUrl: "https://portaal.waterschap.nl/taken/6fa870d4/uitvoeren"
                   - uuid: "9a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d"
                     titel:
                       nl: "Aangifte erfbelasting indienen"
@@ -160,22 +159,18 @@ paths:
                     deadline: "2027-04-28T23:59:59+02:00"
                     context:
                       urn: "urn:nl:belastingdienst:erfbelasting:2026-nalatenschap"
-                    uitvoering:
-                      type: "formulier"
-                      canonicalUrl: "https://www.belastingdienst.nl/erfbelasting"
+                    canonicalUrl: "https://www.belastingdienst.nl/erfbelasting"
                   - uuid: "2f3e4d5c-6b7a-8d9e-0f1a-2b3c4d5e6f7a"
                     titel:
-                      nl: "Overlijdensuitkering AOW"
-                      en: "AOW death benefit"
+                      nl: "Overlijdensuitkering AOW aanvragen"
+                      en: "Apply for the AOW death benefit"
                     toelichting:
-                      nl: "Informatie over de afhandeling van de AOW-uitkering na overlijden."
-                      en: "Information about the handling of the AOW benefit after death."
-                    status: "ter-info"
+                      nl: "U heeft de overlijdensuitkering aangevraagd."
+                      en: "You have applied for the death benefit."
+                    status: "afgerond"
                     context:
                       urn: "urn:nl:svb:aow:2026-overlijden"
-                    uitvoering:
-                      type: "formulier"
-                      canonicalUrl: "https://www.svb.nl"
+                    canonicalUrl: "https://www.svb.nl"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -195,9 +190,8 @@ paths:
       operationId: retrieveTaak
       summary: Haal één taak op
       description: |
-        Geeft de volledige representatie van één taak terug, inclusief
-        type-specifieke uitvoeringsvelden (bijv. uploadconfiguratie of
-        formulierdefinitie). Gebruik dit endpoint vlak vóór de uitvoering.
+        Geeft één taak terug, in dezelfde vorm als in de lijst. Handig voor
+        een deeplink naar een taak, of om de actuele status op te halen.
       tags:
         - Taken
       responses:
@@ -220,11 +214,7 @@ paths:
                 context:
                   urn: "urn:nl:gemeenten:zaak:11234899818"
                   canonicalUrl: "https://portaal.gemeente.nl/zaken/11234899818"
-                uitvoering:
-                  type: "formulier"
-                  canonicalUrl: "https://portaal.gemeente.nl/taken/7d1e2f3a/uitvoeren"
-                  definitie:
-                    endpoint: "https://api.gemeente.nl/formulieren/geluidsisolatie-informatie"
+                canonicalUrl: "https://portaal.gemeente.nl/taken/7d1e2f3a/uitvoeren"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -253,7 +243,7 @@ components:
         default: 20
 
   schemas:
-    TaakSamenvattingLijst:
+    TaakLijst:
       description: Gepagineerde lijst volgens `patterns/pagination`.
       type: object
       required: [count, next, previous, results]
@@ -270,7 +260,7 @@ components:
         results:
           type: array
           items:
-            $ref: "#/components/schemas/TaakSamenvatting"
+            $ref: "#/components/schemas/Taak"
 
     TaakContext:
       type: object
@@ -309,130 +299,16 @@ components:
             interne URL opbouwen via de URN.
           example: "https://portaal.gemeente.nl/zaken/2026-00042"
 
-    UitvoeringBeknopt:
+    Taak:
       type: object
       description: |
-        Uitvoeringsinformatie voor een taak.
-
-        `canonicalUrl` is altijd aanwezig als fallback — bruikbaar als het
-        portaal niet lokaal kan renderen.
-
-        `type` geeft het type van de definitie aan. Het portaal leidt
-        hier het CTA-label uit af (bijv. `betaling` → „Betalen”,
-        `upload` → „Document uploaden”). Onbekend of afwezig → generiek
-        label „Uitvoeren” + `canonicalUrl` als fallback.
-
-        `definitie` bevat de declaratieve definitie voor lokale uitvoering.
-        Alleen aanwezig in de detailrespons (`GET /taken/{uuid}`), en alleen
-        als de provider deze meelevert. Betaling heeft geen `definitie` —
-        betaaltaken leiden altijd tot een redirect via `canonicalUrl`.
-        Portalen die het type niet herkennen negeren `definitie` en gebruiken
-        `canonicalUrl` als fallback.
-
-        | `type` herkend | `definitie` aanwezig | Actie                                                                 |
-        |---|---|---|
-        | nee            | n.v.t.               | `canonicalUrl` → redirect; portaal voegt `returnUrl` toe              |
-        | ja             | nee                  | Type-specifieke CTA-knop; klik → `canonicalUrl` + `returnUrl`         |
-        | ja             | ja                   | Lokale uitvoering renderen; submit → `definitie.endpoint`             |
-      required:
-        - canonicalUrl
-      properties:
-        canonicalUrl:
-          type: string
-          format: uri
-          description: |
-            Canonieke URL voor de uitvoering van de taak. Altijd aanwezig.
-            Bruikbaar als fallback als het portaal `type` niet kent of
-            `definitie` niet lokaal kan renderen.
-
-            De betekenis verschilt per type:
-
-            | `type`      | Betekenis van `canonicalUrl`                                    |
-            |---|---|
-            | `betaling`  | Redirect naar betaalprovider (bedrag en kenmerk ingebakken)     |
-            | `upload`    | Fallback als portaal `definitie` niet kan renderen              |
-            | `formulier` | Fallback als portaal `definitie` niet kan renderen              |
-            | onbekend    | Redirect; portaal toont label „Uitvoeren"                       |
-
-            In alle redirect-scenario's voegt het portaal een `returnUrl` toe
-            vóór de redirect, zodat de externe partij de gebruiker na afloop
-            terug kan sturen naar `SCR-TAKEN-IN-CONTEXT`. De precieze
-            parameternaam is afhankelijk van de ontvangende partij.
-          examples:
-            - "https://portaal.gemeente.nl/taken/550e8400/uitvoeren?returnUrl=https%3A%2F%2Fmijnoverheid.nl%2Ftaken%2Fcontext%2Fzaak-2026-00042"
-            - "https://betalen.gemeente.nl/pay?kenmerk=REF-2026-00042&bedrag=6550&returnUrl=https%3A%2F%2Fmijnoverheid.nl%2Ftaken%2Fcontext%2Fzaak-2026-00042"
-        type:
-          type: string
-          x-extensible-enum:
-            - betaling
-            - upload
-            - formulier
-          description: |
-            Type van de definitie, afkomstig uit de taakdefinitie.
-            Het portaal leidt hier het CTA-label uit af. Onbekend of afwezig
-            type → generiek label „Uitvoeren” + `canonicalUrl` als fallback.
-
-            Open string — nieuwe waarden kunnen worden toegevoegd zonder
-            bestaande clients te breken.
-          example: upload
-        definitie:
-          $ref: "#/components/schemas/UitvoeringDefinitie"
-          description: |
-            Alleen aanwezig in de detailrespons (`GET /taken/{uuid}`), en alleen als de
-            provider een definitie voor lokale uitvoering meelevert.
-
-    UitvoeringDefinitie:
-      type: object
-      description: |
-        Declaratieve definitie voor lokale uitvoering van een taak. Alleen
-        aanwezig in de detailrespons (`GET /taken/{uuid}`).
-
-        Betaling heeft geen `definitie` — betaaltaken leiden altijd
-        tot een redirect via `uitvoering.canonicalUrl`.
-
-        Welke velden aanwezig zijn volgt uit `uitvoering.type`. Clients die
-        een onbekend type tegenkomen negeren `definitie` en gebruiken
-        `canonicalUrl` als fallback.
-      required:
-        - endpoint
-      properties:
-        endpoint:
-          type: string
-          format: uri
-          description: |
-            Endpoint voor de uitvoering (upload of formulier indienen).
-            Aanwezig voor alle bekende typen.
-          example: "https://api.gemeente.nl/documenten/upload"
-        maxBestanden:
-          type: integer
-          description: "(upload) Maximum aantal bestanden dat geüpload mag worden."
-          example: 5
-        toegestaneFormaten:
-          type: array
-          items:
-            type: string
-          description: "(upload) Toegestane bestandsextensies."
-          example: [pdf, jpg, png]
-        maxBestandsgrootte:
-          type: integer
-          description: "(upload) Maximale bestandsgrootte in bytes."
-          example: 10485760
-        schema:
-          type: object
-          description: "(formulier) Formulierdefinitie (JSON Schema of vergelijkbaar). Structuur nog nader te bepalen."
-          additionalProperties: true
-
-    TaakSamenvatting:
-      type: object
-      description: |
-        Beknopte taakrepresentatie zoals teruggegeven door `GET /taken`.
-        Bevat alle velden die nodig zijn voor een takenlijst of taakkaart,
-        inclusief context en uitvoeringstype. Type-specifieke uitvoeringsvelden
-        worden niet meegeleverd.
+        Een taak van de burger. De lijst (`GET /taken`) en het detail
+        (`GET /taken/{uuid}`) geven dezelfde vorm.
       required:
         - uuid
         - titel
         - status
+        - canonicalUrl
       properties:
         uuid:
           type: string
@@ -507,14 +383,17 @@ components:
           example: "2026-12-12T23:59:59+01:00"
         context:
           $ref: "#/components/schemas/TaakContext"
-        uitvoering:
-          $ref: "#/components/schemas/UitvoeringBeknopt"
+        canonicalUrl:
+          type: string
+          format: uri
+          description: |
+            De link waar de burger de taak uitvoert, bij de dienst die erover gaat.
+            Het portaal toont een knop „Uitvoeren” en voegt een `returnUrl` toe,
+            zodat de burger daarna terugkomt in het portaal.
 
-    Taak:
-      description: |
-        Volledige taakrepresentatie zoals teruggegeven door `GET /taken/{uuid}`.
-        Zelfde vorm als `TaakSamenvatting`; alleen hier is `uitvoering.definitie` gevuld.
-      $ref: "#/components/schemas/TaakSamenvatting"
+            Zet bij een betaling geen bedrag in de URL dat iemand kan aanpassen;
+            verwijs naar een betaalverzoek dat de betaaldienst al kent.
+          example: "https://portaal.gemeente.nl/taken/550e8400/uitvoeren"
 
   headers:
     API-Version:

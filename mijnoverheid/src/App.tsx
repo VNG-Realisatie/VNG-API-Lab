@@ -1720,7 +1720,7 @@ function ZaakDetailPage({
               <span className="zaak-alert__deadline">⚠ {formatDeadline(taak.deadline)}</span>
             )}
           </div>
-          <a className="button-primary" href={taak.uitvoering?.canonicalUrl}>
+          <a className="button-primary" href={taak.canonicalUrl}>
             Uitvoeren
           </a>
         </div>
@@ -2066,10 +2066,7 @@ function BriefPage({ go, selectedTask }: { go: (p: PageKey) => void; selectedTas
         urn: "urn:nl:belastingdienst:dossier:123456",
         canonicalUrl: "#",
       },
-      uitvoering: {
-        canonicalUrl: "https://www.belastingdienst.nl",
-        type: "formulier",
-      },
+      canonicalUrl: "https://www.belastingdienst.nl",
     },
   };
 
@@ -2079,7 +2076,7 @@ function BriefPage({ go, selectedTask }: { go: (p: PageKey) => void; selectedTas
 
   const briefMetaList = [
     ["Afzender", orgName],
-    ["Soort brief", task.raw?.uitvoering?.type || "Actiebrief"],
+    ["Soort brief", "Actiebrief"],
     ["Ontvangen", "1 juni 2026"],
     ["Gericht aan", "De erven van de overledene"],
     ["Uiterlijk reageren", deadlineText],
@@ -2111,10 +2108,10 @@ function BriefPage({ go, selectedTask }: { go: (p: PageKey) => void; selectedTas
       <section className="section" style={{ marginTop: 0 }}>
         <h2>Wat wordt er gevraagd?</h2>
         <p>{task.raw?.toelichting?.nl || task.titel}</p>
-        {task.raw?.uitvoering?.canonicalUrl && (
+        {task.raw?.canonicalUrl && (
           <a
             className="button-primary"
-            href={task.raw.uitvoering.canonicalUrl}
+            href={task.raw.canonicalUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -2879,9 +2876,8 @@ export function App() {
       });
       const data = await jsonOrThrow(res);
       const mapped: Taak[] = (data.results || []).map((t: any) => {
-        const isActionable = t.actieNodig !== false && t.status !== "ter-info";
-        const isAi =
-          t.uitvoering?.type === "formulier" || (t.labels && t.labels.includes("ingevuld"));
+        const isActionable = t.actieNodig !== false && t.status === "open";
+        const isAi = Boolean(t.labels?.includes("ingevuld"));
         return {
           titel: t.titel?.nl || t.titel?.en || "Taak",
           org: getOrgName(t),

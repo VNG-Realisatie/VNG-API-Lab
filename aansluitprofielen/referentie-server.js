@@ -51,7 +51,7 @@ const taken = [
     status: "open",
     deadline: "2026-10-07T23:59:59+02:00",
     context: { urn: "urn:nl:gemeenten:zaak:11234899818" },
-    uitvoering: { type: "formulier", canonicalUrl: `${BASIS}/taken/7d1e2f3a/uitvoeren` },
+    canonicalUrl: `${BASIS}/taken/7d1e2f3a/uitvoeren`,
   },
   {
     klantId: "klant-a",
@@ -59,7 +59,7 @@ const taken = [
     titel: { nl: "Aanslag waterschapsbelasting betalen" },
     status: "open",
     context: { urn: "urn:nl:waterschappen:belasting:2026-waterschap" },
-    uitvoering: { type: "betaling", canonicalUrl: `${BASIS}/betalen/6fa870d4` },
+    canonicalUrl: `${BASIS}/betalen/6fa870d4`,
   },
   {
     klantId: "klant-b",
@@ -67,7 +67,7 @@ const taken = [
     titel: { nl: "Indicatiegesprek inplannen" },
     status: "open",
     context: { urn: "urn:nl:gemeenten:zaak:22019283841" },
-    uitvoering: { type: "formulier", canonicalUrl: `${BASIS}/taken/1c2d3e4f/uitvoeren` },
+    canonicalUrl: `${BASIS}/taken/1c2d3e4f/uitvoeren`,
   },
 ];
 

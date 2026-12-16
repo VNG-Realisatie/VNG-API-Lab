@@ -162,7 +162,7 @@ falen, als bekende fout.
    `isToegewezenAan` (een URN met BSN, dus in de URL), geen claim uit het token.
 3. **Open VTB levert niet voor elke taaksoort een link om de taak uit te voeren.** Een
    `urltaak` heeft `uitvraagLink`, maar een `betaaltaak` en een `formuliertaak` niet. MijnTaken
-   eist `uitvoering.canonicalUrl` als fallback; die moet een adapter dus zelf maken.
+   eist `canonicalUrl` bij elke taak; die moet een adapter dus zelf maken.
 4. **De Open VTB-spec beschrijft minder dan de software doet.** De spec documenteert alleen
    `200` (geen `401`, `403`, `404`), en de discriminator op `taakSoort` is niet valide voor
    JSON Schema-validators (Ajv: "must have const or enum"). In gedrag staan schema- en
