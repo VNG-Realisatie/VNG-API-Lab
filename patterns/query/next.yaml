@@ -1,29 +1,85 @@
-# Query Pattern (schets)
-# Bouwt voort op ADR-0003 (begrensde query-grammatica) en op de filters uit de
-# CloudEvents Subscriptions API. Schets: nog door geen enkele API gebruikt.
+# Query Pattern
+# Volgt uit ADR-0009 (HTTP-methode QUERY) en ADR-0003 (begrensde query-grammatica).
+# De uitgebreide filtertaal komt uit de CloudEvents Subscriptions API en is een schets.
 # Zie ../../architecture/adr/README.md
 
-title: Query (schets)
+title: Query
 description: |
-  **Status: schets.** Nog door geen enkele API gebruikt. Bedoeld om over te
-  praten, niet om tegen te bouwen.
+  Een lijst bevragen met filters in de body, via de HTTP-methode `QUERY`
+  ([RFC 10008](https://datatracker.ietf.org/doc/rfc10008/)). `QUERY` heeft een
+  body zoals `POST`, en is veilig, idempotent en cachebaar zoals `GET`. Filters
+  komen zo niet in URL's, en dus ook niet in logs en browsergeschiedenis.
 
-  Eén endpoint om resources op te vragen, met dezelfde filtertaal als voor het
-  volgen van wijzigingen. Samen met `GET /events` (volgen) en
-  `POST /events/json.commit` (schrijven) is dit het eindbeeld: elke API leest,
-  volgt en schrijft op dezelfde manier.
+  Eerste toepassing: [`apis/rest/producten/next.yaml`](../../apis/rest/producten/next.yaml).
 
-  **Vorm.** `POST /query`, met de filters in de body, zodat persoonsgegevens
-  niet in URL's belanden.
+  ## Zo werkt het
+
+  ```http
+  QUERY /taken
+  Content-Type: application/json
+
+  { "status": "open", "context": "urn:nl:gemeenten:zaak:2026-00042" }
+  ```
+
+  Het antwoord is dezelfde lijst als bij `GET /taken`.
+
+  **Regels.**
+
+  - **Eén veld per filter.** De velden zijn die van de API zelf, beschreven met
+    een gewoon JSON Schema. Alle velden samen gelden als EN.
+  - **Onbekend filter geeft `400`.** Een filter stil negeren geeft de afnemer
+    meer dan die vroeg.
+  - **Content-Type is verplicht.** De server weigert een verzoek zonder of met een
+    verkeerd `Content-Type` (RFC 10008).
+  - **De burger komt uit het token**, niet uit de body
+    ([`patterns/federated-auth`](../federated-auth/next.yaml)). Een query verruimt
+    nooit wat de aanroeper mag zien.
+  - **Paginering** volgt [`patterns/pagination`](../pagination/next.yaml).
+  - **CORS.** Een browser stuurt altijd eerst een preflight. Zet `QUERY` in
+    `Access-Control-Allow-Methods`.
+
+  ## Terugval: `POST /{collectie}/zoek`
+
+  Nog niet elke client, gateway en firewall laat `QUERY` door. Daarom biedt een API
+  dezelfde vraag voorlopig ook aan als `POST /{collectie}/zoek`, met dezelfde body
+  en hetzelfde antwoord. Een afnemer probeert `QUERY`, en gebruikt bij `405` of
+  `501` de terugval.
+
+  ## In OpenAPI
+
+  `query` is een operatie vanaf OpenAPI 3.2:
+
+  ```yaml
+  openapi: 3.2.0
+  paths:
+    /taken:
+      query:
+        operationId: queryTaken
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaakQuery"
+  ```
+
+  ## Wanneer `GET`?
+
+  `GET /{collectie}` blijft goed voor een lijst zonder filters, of met filters die
+  niets over een persoon zeggen, zoals `status`.
+
+  ## Uitgebreide filtertaal (schets)
+
+  **Status: schets, nog door geen enkele API gebruikt.** Alleen voor API's die
+  aantoonbaar OF, NIET of bereiken over meerdere velden nodig hebben. De velden uit
+  de simpele vorm maken dan plaats voor één `filter`:
 
   ```json
   {
-    "type": "gesprek",
     "filter": {
       "all": [
         { "exact": { "aanleidingZaak": "https://zaken.example.com/api/v1/zaken/def456" } },
-        { "gte": { "aanvangsmomentGesprek": "2026-01-01T00:00:00Z" } },
-        { "in": { "gespreksdeelname__partij": ["https://klantinteracties.example.com/api/v1/partijen/1"] } }
+        { "gte": { "aanvangsmomentGesprek": "2026-01-01T00:00:00Z" } }
       ]
     },
     "sorteer": "-aanvangsmomentGesprek",
@@ -49,7 +105,7 @@ description: |
   en op abonnementen. Een afnemer schrijft zijn filter dus één keer, en gebruikt
   het voor de snapshot en de stroom.
 
-  **Regels.**
+  **Regels voor de filtertaal.**
 
   - **Alleen aangewezen velden.** Elke API markeert per type welke velden
     bevraagbaar zijn, met de extensie `x-queryable: true` op het veld in het
@@ -63,29 +119,6 @@ description: |
     verruimt nooit wat de aanroeper mag zien.
   - **Fouten.** `application/problem+json`, met in `invalidParams` het pad in de
     boom, bijvoorbeeld `filter.all.1.gte`.
-
-  **Alternatief: verkorte vorm.** Veldnamen als sleutels, zoals in Mongo:
-
-  ```json
-  {
-    "van": "gesprekken",
-    "waar": {
-      "aanleidingZaak": "https://zaken.example.com/api/v1/zaken/def456",
-      "aanvangsmomentGesprek": { "gte": "2026-01-01T00:00:00Z" }
-    },
-    "sorteer": "-aanvangsmomentGesprek"
-  }
-  ```
-
-  Een waarde betekent gelijk aan; daarnaast `in`, `gte` en `lte`. Velden zijn
-  impliciet EN, met hooguit één niveau `of`.
-
-  | | CloudEvents-filters (voorstel) | Verkorte vorm |
-  |---|---|---|
-  | Leesbaarheid | Langer, operator staat voorop | Leest als de data |
-  | Validatie met OpenAPI | Lastiger: velden zitten onder een operator | Eenvoudig: toegestane velden als properties |
-  | Eén taal met `/events` en abonnementen | Ja | Nee, tenzij we ook daar afwijken |
-  | Bestaande standaard | Ja, met eigen uitbreidingen | Nee |
 
   **Vergelijking.**
 
@@ -107,7 +140,6 @@ description: |
 
   **Open vragen.**
 
-  - Meerdere types in één query (`type` als lijst), op gedeelde velden.
   - Projecties: alleen bepaalde velden opvragen (`velden`).
   - Tellingen: wel of geen `count`, omdat tellen duur kan zijn.
   - Hoe `x-queryable` zich verhoudt tot validatie met OpenAPI.
@@ -116,14 +148,8 @@ description: |
 schemas:
   Query:
     type: object
-    description: De body van `POST /query`.
-    required:
-      - type
+    description: De body van `QUERY /{collectie}` met de uitgebreide filtertaal (schets).
     properties:
-      type:
-        type: string
-        description: Het resourcetype. Een lijst is een open vraag.
-        example: gesprek
       filter:
         $ref: "#/schemas/Filter"
       sorteer:
