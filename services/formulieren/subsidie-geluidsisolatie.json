@@ -1,0 +1,214 @@
+{
+  "canonicalUrl": "https://formulieren.gemeente.nl/formulieren/subsidie-geluidsisolatie",
+  "versie": "2026.2",
+  "titel": {
+    "nl": "Aanvullende informatie subsidie geluidsisolatie",
+    "en": "Additional information noise insulation grant"
+  },
+  "toelichting": {
+    "nl": "Wij hebben nog een paar gegevens over uw woning nodig om uw aanvraag te beoordelen."
+  },
+  "status": "actief",
+  "uitgever": "Gemeente Demodam",
+  "gegevensschema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "woonsituatie",
+      "bouwjaar",
+      "gevels",
+      "contact"
+    ],
+    "properties": {
+      "woonsituatie": {
+        "title": "Woonsituatie",
+        "type": "string",
+        "enum": [
+          "eigenaar",
+          "huurder"
+        ]
+      },
+      "toestemmingVerhuurder": {
+        "title": "Schriftelijke toestemming van de verhuurder",
+        "$ref": "https://vng-api-lab.netlify.app/schemas/formulieren/next.json#/$defs/Bijlage"
+      },
+      "bouwjaar": {
+        "title": "Bouwjaar van de woning",
+        "type": "integer",
+        "minimum": 1800,
+        "maximum": 2026
+      },
+      "gevels": {
+        "title": "Gevels aan de weg",
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "ligging",
+            "aantalRamen"
+          ],
+          "properties": {
+            "ligging": {
+              "title": "Ligging",
+              "type": "string",
+              "enum": [
+                "noord",
+                "oost",
+                "zuid",
+                "west"
+              ]
+            },
+            "aantalRamen": {
+              "title": "Aantal ramen",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "offerte": {
+        "title": "Offerte van de aannemer",
+        "$ref": "https://vng-api-lab.netlify.app/schemas/formulieren/next.json#/$defs/Bijlage"
+      },
+      "contact": {
+        "title": "Contactgegevens",
+        "$ref": "https://vng-api-lab.netlify.app/schemas/formulieren/next.json#/$defs/Contactgegevens",
+        "anyOf": [
+          {
+            "required": [
+              "telefoonnummer"
+            ]
+          },
+          {
+            "required": [
+              "emailadres"
+            ]
+          }
+        ]
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "woonsituatie": {
+              "const": "huurder"
+            }
+          },
+          "required": [
+            "woonsituatie"
+          ]
+        },
+        "then": {
+          "required": [
+            "toestemmingVerhuurder"
+          ]
+        }
+      }
+    ]
+  },
+  "weergaven": [
+    {
+      "naam": "inwoner",
+      "stappen": [
+        {
+          "titel": {
+            "nl": "Uw woning",
+            "en": "Your home"
+          },
+          "elementen": [
+            {
+              "gegeven": "/woonsituatie",
+              "label": {
+                "nl": "Bent u eigenaar of huurder van de woning?",
+                "en": "Do you own or rent the home?"
+              },
+              "invoer": "keuzerondjes",
+              "keuzeLabels": {
+                "eigenaar": {
+                  "nl": "Ik ben eigenaar",
+                  "en": "I own the home"
+                },
+                "huurder": {
+                  "nl": "Ik huur de woning",
+                  "en": "I rent the home"
+                }
+              }
+            },
+            {
+              "gegeven": "/toestemmingVerhuurder",
+              "hulptekst": {
+                "nl": "Een brief of e-mail van uw verhuurder waarin staat dat u de ramen mag laten vervangen."
+              },
+              "invoer": "bestand",
+              "tonenAls": {
+                "gegeven": "/woonsituatie",
+                "schema": {
+                  "const": "huurder"
+                }
+              }
+            },
+            {
+              "gegeven": "/bouwjaar",
+              "label": {
+                "nl": "In welk jaar is de woning gebouwd?"
+              }
+            },
+            {
+              "gegeven": "/gevels",
+              "label": {
+                "nl": "Welke gevels liggen aan de weg?"
+              },
+              "elementen": [
+                {
+                  "gegeven": "/ligging",
+                  "invoer": "keuzelijst"
+                },
+                {
+                  "gegeven": "/aantalRamen"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titel": {
+            "nl": "Offerte en contact"
+          },
+          "elementen": [
+            {
+              "tekst": {
+                "nl": "Heeft u al een offerte? Dan kunnen we sneller beslissen."
+              }
+            },
+            {
+              "gegeven": "/offerte",
+              "invoer": "bestand"
+            },
+            {
+              "gegeven": "/contact",
+              "hulptekst": {
+                "nl": "Vul minstens een telefoonnummer of e-mailadres in."
+              },
+              "elementen": [
+                {
+                  "gegeven": "/telefoonnummer",
+                  "label": {
+                    "nl": "Telefoonnummer"
+                  }
+                },
+                {
+                  "gegeven": "/emailadres",
+                  "label": {
+                    "nl": "E-mailadres"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
